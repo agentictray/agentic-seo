@@ -1,0 +1,16 @@
+AGENTIC-SEO   northbeam.example (demo store)   0 of 7 (3 to check)
+
+1  Stop blocking them                FIX
+2  Answer the exact question         CHECK
+3  Show you're safe to buy from      FIX
+4  Get on the "best X" lists         CHECK
+5  Put returns next to the price     FIX
+6  Let agents check out as a guest   FIX
+7  Send an agent to buy from you     CHECK
+
+FIX FIRST
+1. Unblock ChatGPT, Claude and Perplexity in robots.txt
+2. Put your price, stock and returns in the page text
+3. Label the 2 checkout boxes
+
+Report: examples/demo-store/before/report.html

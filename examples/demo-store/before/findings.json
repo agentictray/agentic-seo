@@ -1,0 +1,22 @@
+{
+ "points": {
+  "3": {
+   "status": "fix",
+   "evidence": "You say \"world-class\", \"loved by thoughtful people everywhere\" and \"industry-leading\", with nothing behind them. No warranty. No return policy."
+  }
+ },
+ "fix_first": [
+  {
+   "title": "Unblock ChatGPT, Claude and Perplexity in robots.txt",
+   "why": "Line 8 keeps all three search bots off every page."
+  },
+  {
+   "title": "Put your price, stock and returns in the page text",
+   "why": "Your $129 price only shows up after JavaScript runs."
+  },
+  {
+   "title": "Label the 2 checkout boxes",
+   "why": "An agent can't tell which one is the email and which is the address."
+  }
+ ]
+}

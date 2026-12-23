@@ -1,0 +1,179 @@
+{
+  "tool": "agentic-seo 1.0.0",
+  "site": "northbeam.example (demo store)",
+  "url": "https://northbeam.example",
+  "date": "2026-12-23",
+  "pages": [
+    {
+      "kind": "home",
+      "url": "https://northbeam.example",
+      "title": "Northbeam Lamps | Premium desk lamps",
+      "words_without_javascript": 118,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "product",
+      "url": "https://northbeam.example/products/arc-lamp.html",
+      "title": "Arc Lamp | Northbeam Lamps",
+      "words_without_javascript": 131,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "checkout",
+      "url": "https://northbeam.example/cart.html",
+      "title": "Cart | Northbeam Lamps",
+      "words_without_javascript": 5,
+      "structured_data": [],
+      "hidden_from_search": []
+    }
+  ],
+  "points": {
+    "1": {
+      "status": "pass",
+      "problems": [],
+      "to_confirm": [],
+      "evidence": [
+        "Your robots.txt lets in all 8 AI bots we check.",
+        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot.",
+        "Your text is there before JavaScript runs (118 words on the home page)."
+      ],
+      "blocked_bots": [],
+      "probes": {
+        "OAI-SearchBot": {
+          "status": 200,
+          "result": "ok"
+        },
+        "ChatGPT-User": {
+          "status": 200,
+          "result": "ok"
+        },
+        "Claude-User": {
+          "status": 200,
+          "result": "ok"
+        },
+        "PerplexityBot": {
+          "status": 200,
+          "result": "ok"
+        }
+      }
+    },
+    "2": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to write 5 questions your buyers ask, then find the page that answers each one."
+    },
+    "3": {
+      "status": "check",
+      "problems": [],
+      "evidence": [
+        "Reasons to trust you: warranty or guarantee, returns or refunds, who sells it. 6 lines with a number, 1 vague claims with nothing behind them."
+      ],
+      "trust_facts": {
+        "warranty or guarantee": "30-day returns, 2-year warranty. Best for desks up to 60 inches.",
+        "returns or refunds": "30-day returns, 2-year warranty. Best for desks up to 60 inches.",
+        "real reviews": null,
+        "who sells it": "We design, assemble and pack every lamp ourselves, then",
+        "security or certification": null
+      },
+      "vague_claims": [
+        {
+          "page": "home",
+          "text": "We believe light should feel effortless, and every lamp we ship is a small act of care for your desk.",
+          "word": "effortless"
+        }
+      ],
+      "sentences_with_numbers": [
+        {
+          "page": "home",
+          "text": "Every lamp gives 1,000 lumens at 95 CRI, so colors on camera look the way they do by the window."
+        },
+        {
+          "page": "home",
+          "text": "We tested the hinge for 20,000 folds."
+        },
+        {
+          "page": "product",
+          "text": "A dimmable desk lamp for video calls: 1,000 lumens, 95 CRI, 2700K to 5000K."
+        },
+        {
+          "page": "product",
+          "text": "In stock, ships in 2 days."
+        },
+        {
+          "page": "product",
+          "text": "30-day returns, 2-year warranty."
+        },
+        {
+          "page": "product",
+          "text": "Best for desks up to 60 inches."
+        }
+      ],
+      "todo": "Read both lists. Fix when the main claims have no proof next to them, or the trust facts that fit this business are missing."
+    },
+    "4": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to search those questions and see which lists name you."
+    },
+    "5": {
+      "status": "pass",
+      "problems": [],
+      "to_confirm": [],
+      "evidence": [
+        "Your price is in plain text on /products/arc-lamp.html: \"$129.00, free shipping in the US.\"",
+        "Your returns are on /products/arc-lamp.html too: \"30-day returns\"."
+      ],
+      "nice_to_have": [
+        "No price in your structured data. That's fine, the text on the page is what counts.",
+        "Structured data that says who runs the site.",
+        "No rating or review count. Add one only if the reviews are real."
+      ],
+      "todo": "Also read the page: is it clear who it is best for, what is included and what the limits are?"
+    },
+    "6": {
+      "status": "pass",
+      "problems": [],
+      "to_confirm": [],
+      "evidence": [
+        "Your \"Add to cart\" button is in the text an agent reads.",
+        "Every box on /cart.html has a label."
+      ]
+    },
+    "7": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to run each question 3 times in new chats, then walk to your payment page."
+    }
+  },
+  "notes": [],
+  "business_type": "shop",
+  "links": {
+    "product": [
+      {
+        "url": "https://northbeam.example/products/arc-lamp.html",
+        "text": "Arc Lamp"
+      }
+    ],
+    "checkout": [
+      {
+        "url": "https://northbeam.example/cart.html",
+        "text": "Cart"
+      },
+      {
+        "url": "https://northbeam.example/cart.html",
+        "text": "Cart"
+      }
+    ]
+  },
+  "site_pages": {
+    "https://northbeam.example/": "Home",
+    "https://northbeam.example/products/arc-lamp.html": "Arc Lamp",
+    "https://northbeam.example/cart.html": "Cart"
+  },
+  "requests": 8
+}

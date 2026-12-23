@@ -1,0 +1,11 @@
+{
+  "name": "agentic-seo",
+  "owner": {"name": "Traiano", "url": "https://tryforward.ai"},
+  "plugins": [
+    {
+      "name": "agentic-seo",
+      "source": "./",
+      "description": "Get AI agents to find you, pick you and buy from you."
+    }
+  ]
+}

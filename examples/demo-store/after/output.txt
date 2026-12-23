@@ -1,0 +1,11 @@
+AGENTIC-SEO   northbeam.example (demo store)   4 of 7 (3 to check)
+
+1  Stop blocking them                PASS
+2  Answer the exact question         CHECK
+3  Show you're safe to buy from      PASS
+4  Get on the "best X" lists         CHECK
+5  Put returns next to the price     PASS
+6  Let agents check out as a guest   PASS
+7  Send an agent to buy from you     CHECK
+
+Report: examples/demo-store/after/report.html

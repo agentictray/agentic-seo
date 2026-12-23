@@ -1,0 +1,9 @@
+{
+  "name": "agentic-seo",
+  "version": "1.0.0",
+  "description": "Get AI agents to find you, pick you and buy from you. Scores your site on 7 steps and writes the fixes.",
+  "author": {"name": "Traiano", "url": "https://tryforward.ai"},
+  "homepage": "https://github.com/agentictray/agentic-seo",
+  "license": "MIT",
+  "keywords": ["ai-agents", "ai-search", "agentic-commerce", "seo", "geo"]
+}

@@ -1,0 +1,7 @@
+# Paste this into your robots.txt. It lets AI search bots read your site.
+# Delete any older group for the same bots. Training bots are not touched: that's your call.
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin

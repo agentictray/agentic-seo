@@ -1,0 +1,4 @@
+interface:
+  display_name: "agentic-seo"
+  short_description: "Get AI agents to find you and buy from you"
+  default_prompt: "Use $agentic-seo to check my website and write the fixes."

@@ -1,0 +1,187 @@
+{
+  "tool": "agentic-seo 1.0.0",
+  "site": "northbeam.example (demo store)",
+  "url": "https://northbeam.example",
+  "date": "2026-12-23",
+  "pages": [
+    {
+      "kind": "home",
+      "url": "https://northbeam.example",
+      "title": "Northbeam Lamps | Premium desk lamps",
+      "words_without_javascript": 110,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "product",
+      "url": "https://northbeam.example/products/arc-lamp.html",
+      "title": "Arc Lamp | Northbeam Lamps",
+      "words_without_javascript": 101,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "checkout",
+      "url": "https://northbeam.example/cart.html",
+      "title": "Cart | Northbeam Lamps",
+      "words_without_javascript": 3,
+      "structured_data": [],
+      "hidden_from_search": []
+    }
+  ],
+  "points": {
+    "1": {
+      "status": "fix",
+      "problems": [
+        "Line 8 of your robots.txt blocks ChatGPT search (OAI-SearchBot), Claude search (Claude-SearchBot), Perplexity search (PerplexityBot) on every page we read."
+      ],
+      "to_confirm": [],
+      "evidence": [
+        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot.",
+        "Your text is there before JavaScript runs (110 words on the home page)."
+      ],
+      "blocked_bots": [
+        "OAI-SearchBot",
+        "Claude-SearchBot",
+        "PerplexityBot"
+      ],
+      "probes": {
+        "OAI-SearchBot": {
+          "status": 200,
+          "result": "ok"
+        },
+        "ChatGPT-User": {
+          "status": 200,
+          "result": "ok"
+        },
+        "Claude-User": {
+          "status": 200,
+          "result": "ok"
+        },
+        "PerplexityBot": {
+          "status": 200,
+          "result": "ok"
+        }
+      }
+    },
+    "2": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to write 5 questions your buyers ask, then find the page that answers each one."
+    },
+    "3": {
+      "status": "check",
+      "problems": [],
+      "evidence": [
+        "Reasons to trust you: who sells it. 0 lines with a number, 6 vague claims with nothing behind them."
+      ],
+      "trust_facts": {
+        "warranty or guarantee": null,
+        "returns or refunds": null,
+        "real reviews": null,
+        "who sells it": "We design, assemble and pack every lamp ourselves, then",
+        "security or certification": null
+      },
+      "vague_claims": [
+        {
+          "page": "home",
+          "text": "World-class lamps for modern desks",
+          "word": "World-class"
+        },
+        {
+          "page": "home",
+          "text": "Our lamps are loved by thoughtful people everywhere and built with cutting-edge materials.",
+          "word": "loved by"
+        },
+        {
+          "page": "home",
+          "text": "We believe light should feel effortless, and every lamp we ship is a small act of care for your desk.",
+          "word": "effortless"
+        },
+        {
+          "page": "home",
+          "text": "Our industry-leading light quality makes work feel calm.",
+          "word": "industry-leading"
+        },
+        {
+          "page": "product",
+          "text": "A powerful, beautiful desk lamp with premium quality in every detail.",
+          "word": "powerful"
+        },
+        {
+          "page": "product",
+          "text": "It is a lamp for people who care about their space and want seamless light through the day and into the evening.",
+          "word": "seamless"
+        }
+      ],
+      "sentences_with_numbers": [],
+      "todo": "Read both lists. Fix when the main claims have no proof next to them, or the trust facts that fit this business are missing."
+    },
+    "4": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to search those questions and see which lists name you."
+    },
+    "5": {
+      "status": "fix",
+      "problems": [
+        "No price in the text an agent can read.",
+        "/products/arc-lamp.html doesn't say if it's in stock.",
+        "/products/arc-lamp.html doesn't show your return policy."
+      ],
+      "to_confirm": [],
+      "evidence": [],
+      "nice_to_have": [
+        "No price in your structured data. That's fine, the text on the page is what counts.",
+        "Structured data that says who runs the site.",
+        "No warranty on the page.",
+        "No rating or review count. Add one only if the reviews are real."
+      ],
+      "todo": "Also read the page: is it clear who it is best for, what is included and what the limits are?"
+    },
+    "6": {
+      "status": "fix",
+      "problems": [
+        "2 boxes on /cart.html have no label: Email, address. An agent has to guess what goes where."
+      ],
+      "to_confirm": [],
+      "evidence": [
+        "Your \"Add to cart\" button is in the text an agent reads."
+      ]
+    },
+    "7": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to run each question 3 times in new chats, then walk to your payment page."
+    }
+  },
+  "notes": [],
+  "business_type": "shop",
+  "links": {
+    "product": [
+      {
+        "url": "https://northbeam.example/products/arc-lamp.html",
+        "text": "Arc Lamp"
+      }
+    ],
+    "checkout": [
+      {
+        "url": "https://northbeam.example/cart.html",
+        "text": "Cart"
+      },
+      {
+        "url": "https://northbeam.example/cart.html",
+        "text": "Cart"
+      }
+    ]
+  },
+  "site_pages": {
+    "https://northbeam.example/": "Home",
+    "https://northbeam.example/products/arc-lamp.html": "Arc Lamp",
+    "https://northbeam.example/cart.html": "Cart"
+  },
+  "requests": 8
+}
