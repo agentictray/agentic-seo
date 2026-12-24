@@ -26,7 +26,7 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 TOOL_UA = "Mozilla/5.0 (compatible; agentic-seo-audit/1.2)"
 POINTS = {
     1: "Stop blocking them",
@@ -1136,7 +1136,7 @@ def extras(folder, findings, ans, data=None):
             with open(os.path.join(fixes, p["file"]), encoding="utf-8") as f:
                 gaps = f.read().count("ASK THE OWNER")
             p["gaps"] = gaps
-    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "facts": list(found.values()), "notes": notes,
+    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "facts": list(found.values()), "notes": notes, "asked": bool(ans),
             "on_lists": [] if ans else collections.Counter(str(n) for p in pages for n in dict.fromkeys(p.get("names") or [])).most_common()}
 
 
@@ -1158,7 +1158,7 @@ def extras_text(x):
             lines += wrap("Use: " + d["use"], "   ") if d.get("use") else []
     if x["rival"]:
         r, widths = x["rival"], (12, 17, 17)
-        lines += ["", f"WHY AI PICKS {r['name'].upper()}"] + columns(("", r["name"], "You"), widths)
+        lines += ["", (f"WHY AI PICKS {r['name'].upper()}" if x["asked"] else f"{r['name'].upper()} NEXT TO YOU")] + columns(("", r["name"], "You"), widths)
         for row in r["rows"]:
             lines += columns((row.get("what", ""), row.get("them", ""), row.get("you", "")), widths)
         if r.get("against"):
@@ -1287,7 +1287,7 @@ def to_markdown(data, points, top, files, history, ans=None, x=None):
         out += [row((d["fact"], "; ".join(f"{v['value']} on {v['page']}" for v in d["says"]), d.get("use", "ASK THE OWNER"))) for d in x["facts"]]
     if x and x["rival"]:
         r = x["rival"]
-        out += ["", f"## Why AI picks {r['name']}", ""] + ([f"On \"{r['question']}\"", ""] if r.get("question") else [])
+        out += ["", f"## Why AI picks {r['name']}" if x["asked"] else f"## {r['name']} next to you", ""] + ([f"On \"{r['question']}\"", ""] if r.get("question") else [])
         out += [row(("", r["name"], "You")), "|---|---|---|"]
         out += [row((w.get("what", ""), f"[{w['them']}]({w['source']})" if w.get("source") else w.get("them", ""), w.get("you", ""))) for w in r["rows"]]
         if r.get("against"):
@@ -1358,7 +1358,7 @@ def extras_html(ans, x, e):
             + (f"<p><b>Use:</b> {e(d['use'])}</p>" if d.get("use") else "") + "</li>" for i, d in enumerate(x["facts"], 1)) + "</ol>"
     if x["rival"]:
         r = x["rival"]
-        out += f"<h2>Why AI picks {e(r['name'])}</h2>" + (f"<p class=sub>{e(r['question'])}</p>" if r.get("question") else "")
+        out += (f"<h2>Why AI picks {e(r['name'])}</h2>" if x["asked"] else f"<h2>{e(r['name'])} next to you</h2>") + (f"<p class=sub>{e(r['question'])}</p>" if r.get("question") else "")
         out += f"<table><tr><th></th><th>{e(r['name'])}</th><th>You</th></tr>" + "".join(
             f"<tr><td>{e(w.get('what', ''))}</td><td>{a(w.get('source'), w.get('them', ''))}</td><td>{e(w.get('you', ''))}</td></tr>" for w in r["rows"]) + "</table>" + ("<ul class=files>" + "".join(f"<li>AI says against it: {e(a_['text'])} <span class=n>({e(a_['answers'])} answers)</span></li>" for a_ in r.get("against", [])) + "</ul>" if r.get("against") else "") + (f"<p class=open><b>Your opening:</b> {e(r['opening'])}</p>" if r.get("opening") else "") + "<p class=sub>This is what an agent can see. It's a likely reason, not proof.</p>"
     li = lambda n, title, status, text: f"<li><span class=n>{n}</span><b>{title}</b><span></span>" + (f"<p>{e(text)}</p>" if text else "") + (f"<p>{status}</p>" if status else "") + "</li>"

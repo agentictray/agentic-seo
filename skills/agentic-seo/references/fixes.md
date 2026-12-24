@@ -1,6 +1,6 @@
 # The fix files
 
-Every file is a draft for the owner to approve. Mark each gap `ASK THE OWNER: ...`. Don't fill a gap with a guess. If the site gives two prices, write the one on the product or pricing page in the drafts and ask about it once, in `facts`. A page with a gap in every line is no use to anyone: leave out what you don't know and it doesn't need.
+Every file is a draft for the owner to approve. Mark each gap `ASK THE OWNER: ...`. Don't fill a gap with a guess. If the site gives two prices or two return windows, write the one closest to the buy button (or on the policy page) in the drafts and ask about it once, in `facts`. A page with a gap in every line is no use to anyone: leave out what you don't know and it doesn't need.
 
 ## robots.txt
 The script writes a group that lets the blocked search and user crawlers in and keeps the site's private paths private. Merge it into the live file and remove the older group for the same bots.
@@ -24,6 +24,9 @@ Text the owner can paste high on the product, pricing or service page:
 
 If two rivals are at the same price, better return terms are a strong reason for an agent to pick one. Suggest it as a business decision, not as text.
 
+## product-page.html
+For a price that's only in a script, missing stock or returns, or checkout boxes with no label: the exact lines to paste, and where. Only facts the site already states.
+
 ## proof.md
 | Claim on the page | Where | What to ask the owner for | Rewritten once they answer |
 |---|---|---|---|
@@ -40,7 +43,7 @@ Each page:
 - Title = the buyer's question, word for word.
 - First lines = the answer: one sentence, then 2 to 5 more on who it's for, what's included and the limit. 75 to 150 words, with the business's name, the price and one number. Read it alone. If it needs the text around it, rewrite it.
 - The other headings are questions too.
-- A table against the rivals the answers picked, or the ones the lists name most. Prices you read today, each with a link. Say what they do better.
+- A table against the rivals the answers picked, or the ones the lists name most. Prices you read today, each with a link. From an older article? Say its date. Say what they do better.
 - Who should skip it.
 - The date it was updated.
 

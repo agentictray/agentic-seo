@@ -152,6 +152,7 @@ Answers = how many of the newest answers cite it.
 - [pitches/2-digital-camera-world.md](fixes/pitches/2-digital-camera-world.md)
 - [pitches/3-popular-science.md](fixes/pitches/3-popular-science.md)
 - [product-facts.md](fixes/product-facts.md)
+- [product-page.html](fixes/product-page.html)
 - [proof.md](fixes/proof.md)
 - [robots.txt](fixes/robots.txt)
 - [structured-data.html](fixes/structured-data.html)

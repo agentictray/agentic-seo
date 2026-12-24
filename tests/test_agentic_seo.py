@@ -293,9 +293,10 @@ class Answers(unittest.TestCase):
         self.put("findings.json", json.dumps({"plan": [{"question": 2}], "rival": {"name": "BenQ", "rows": [{"what": "Price", "them": "$1", "you": "$2"}]},
                                               "pages": [{"url": "https://a.com", "names": ["BenQ", "Dyson"]}, {"url": "https://b.com", "names": ["BenQ"]}]}))
         got = subprocess.run([sys.executable, SCRIPT, "report", "--out", self.dir], capture_output=True, text=True, check=True).stdout
-        for part in ("WHO THE LISTS NAME", "BenQ            2 of 2", "You             0 of 2", "PAGES A SEARCH FINDS", "Lamp for calls?", "WHY AI PICKS BENQ"):
+        for part in ("WHO THE LISTS NAME", "BenQ            2 of 2", "You             0 of 2", "PAGES A SEARCH FINDS", "Lamp for calls?", "BENQ NEXT TO YOU"):
             self.assertIn(part, got)
         self.assertNotIn("0x", got)
+        self.assertNotIn("WHY AI PICKS", got)
 
 
 class Facts(unittest.TestCase):

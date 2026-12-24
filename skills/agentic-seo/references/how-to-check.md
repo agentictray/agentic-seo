@@ -34,13 +34,13 @@ Numbers inside screenshots, sample data and interface mock-ups are not proof.
 
 Open the pages the answers cited, most cited first, until you have read 5 to 10. No answers yet? Search the web for each question and open the lists, reviews, videos and forum answers on the first page of results. That is a stand-in for what assistants read, so say so.
 
-For each page note: address, which brands it names, is this business on it, are its price and description right. Put it in `pages`. Only list a page you opened. If a page won't open, leave it out and say so.
+For each page note: address, which brands it names, is this business on it, are its price and description right. Lists, reviews of one product and how-to pages all count. Put it in `pages`. Only list a page you opened. If a page won't open, leave it out and say so.
 
 **Pass:** the business is on at least 2 of them and the facts are right. **Fix:** otherwise.
 
 ## Why AI picks your rival
 
-Take the rival that wins the question worth most to this business. No answers yet? Take the one the lists name most for the same job. Compare what an agent can see, row by row:
+Take the rival that wins the question closest to what this business sells, at about the same price. It may not be the one picked most. No answers yet? Take the one the lists name most for the same job. Compare what an agent can see, row by row:
 
 | Row | Where to look |
 |---|---|
@@ -60,6 +60,6 @@ Open their page today. Keep the 4 to 6 rows where you differ, and link the sourc
 
 **Ask.** Use the saved answers to the first 5 questions. Being named and not picked is a separate result, so say both. Don't read meaning into the position: assistants rarely give the same list twice.
 
-**Buy.** Walk the site as a customer: landing page, product or plan, cart or sign-up, up to the payment step. Use a browser tool if there is one, and press the buttons: a buy button that does nothing looks fine in the text, and it fails step 6. Stop before anything is submitted. Write down each place you got stuck, in order.
+**Buy.** Walk the site as a customer: landing page, product or plan, cart, checkout or sign-up. Use a browser tool if there is one, and press the buttons: a buy button that does nothing looks fine in the text, and it fails step 6. Stop at the first form that asks for an email, an address or a card, and type nothing into it. A checkout that lets a guest get that far counts as reached. Write down each place you got stuck, in order.
 
-**Pass:** named in at least half of the answers, and the walk reached the payment step. **Fix:** either half failed. **Check:** a half wasn't run and nothing failed.
+**Pass:** named in at least half of the answers, and the walk reached the checkout. **Fix:** either half failed. **Check:** a half wasn't run and nothing failed.

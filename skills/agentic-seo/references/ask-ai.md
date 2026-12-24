@@ -27,7 +27,7 @@ Show them to the person. They know what customers really ask, and sales calls an
 }
 ```
 
-Put the main category word first. The script uses the list to score the two kinds apart. `rivals` is optional: names to look for on top of the ones the answers pick.
+Put the main category word first, and add your rivals' product names if a question uses them ("ScreenBar"). The script uses the list to score the two kinds apart. `rivals` is optional: names to look for on top of the ones the answers pick.
 
 Next month, ask the same questions with the same assistant. Add new ones at the end and never reword an old one, or the months can't be compared.
 
@@ -51,7 +51,7 @@ Answer as you would for a person asking this. Search the web first. At the end, 
 
 Don't mention the business, this check or the website.
 
-**Fallback: nobody to ask right now.** Search the web yourself for each question. Open the lists and reviews that come up and record who is on each one in `pages`. The report then counts who the lists name, and says no AI was asked. Everything else still works: take the rival the lists name most, compare it, write the pages and the pitches. Leave step 7 as `check`, unless the walk to the payment step failed.
+**Fallback: nobody to ask right now.** Search the web yourself for each question. Open the lists and reviews that come up and record who is on each one in `pages`. The report then counts who the lists name, and says no AI was asked. Everything else still works: take the rival the lists name most, compare it, write the pages and the pitches. Leave step 7 as `check`, unless the walk to the checkout failed.
 
 That's 30 short chats. If the person wants a quick run, ask questions 1 to 5 once each and say it's a rough look.
 
@@ -64,7 +64,7 @@ Get the Lume Cube Edge Light 2.0 if you want one lamp that...
 ```
 
 - Use brand names, spelled the same way in every file. Write `picks: none` when it picks nobody.
-- Leave out a brand it warns against, and the brand the question itself names.
+- Count "get this one if you also want..." as a pick. Leave out a brand it warns against, apps and settings it only mentions, and the brand the question itself names.
 - Does it say something false about the business? Add a second line: `wrong: says it costs $149`. First check that the price really is theirs and not the rival's in the same sentence.
 
 Say which assistant you asked. One says little about the others. Give the person the questions to paste into the ones you can't reach, and save those answers the same way. Three runs is a small sample: ignore small changes from month to month.

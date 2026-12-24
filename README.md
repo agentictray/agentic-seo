@@ -85,7 +85,7 @@ The demo store stops at 5. The last 2 need real reviews and time, and we don't f
 ## Before you run it
 
 - It only reads public pages. It never logs in, sends a form or pays.
-- A full run asks AI 30 short questions in the background, on your own plan. Say "quick run" for 5.
+- A full run asks AI 30 short questions in the background, on your own plan. Say "quick run" for 5. If your agent can't open new chats, it gives you the questions to paste and works from web search until you bring the answers.
 - It never sends an email. The pitches are drafts, you press send.
 - It changes nothing on your live site. You approve every fix.
 - It never makes up reviews or numbers. If a fact is missing, it asks you.
