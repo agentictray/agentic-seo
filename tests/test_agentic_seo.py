@@ -288,6 +288,15 @@ class Answers(unittest.TestCase):
         self.assertEqual((ans["rows"][0]["searches"], ans["rows"][0]["pages"]), (["best lamp Sony vs BenQ", "lamp price"], ["a.com/x"]))
         self.assertEqual(seo.added_names(ans), (1, [("BenQ", 1), ("Sony", 1)]))
 
+    def test_the_report_works_before_any_ai_is_asked(self):
+        self.put("audit.json", json.dumps({"site": "x", "date": "2026-12-24", "points": {}}))
+        self.put("findings.json", json.dumps({"plan": [{"question": 2}], "rival": {"name": "BenQ", "rows": [{"what": "Price", "them": "$1", "you": "$2"}]},
+                                              "pages": [{"url": "https://a.com", "names": ["BenQ", "Dyson"]}, {"url": "https://b.com", "names": ["BenQ"]}]}))
+        got = subprocess.run([sys.executable, SCRIPT, "report", "--out", self.dir], capture_output=True, text=True, check=True).stdout
+        for part in ("WHO THE LISTS NAME", "BenQ            2 of 2", "You             0 of 2", "PAGES A SEARCH FINDS", "Lamp for calls?", "WHY AI PICKS BENQ"):
+            self.assertIn(part, got)
+        self.assertNotIn("0x", got)
+
 
 class Facts(unittest.TestCase):
     def page(self, url, text):

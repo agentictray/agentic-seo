@@ -28,7 +28,7 @@ Don't tell the owner that adding quotes or statistics will get them cited. Newer
 
 Numbers inside screenshots, sample data and interface mock-ups are not proof.
 
-**Facts that disagree.** The audit puts return windows, warranties, trials and shipping limits that differ between pages in `disagree`. Prices you check yourself: compare the price on the product or pricing page with every other page that mentions it, old posts and FAQs too. Most wrong things AI says about a company start on an old page of its own. Put each one in `facts` with the pages and one sentence to use everywhere. A real difference (sale items, another product) is not a conflict: write `{"fact": "Returns", "ignore": true}`.
+**Facts that disagree.** The audit puts return windows, warranties, trials and shipping limits that differ between pages in `disagree`. Prices you check yourself: compare the price on the product or pricing page with every other page that mentions it, old posts and FAQs too. Most wrong things AI says about a company start on an old page of its own. Put each one in `facts` with the pages and one sentence to use everywhere. You can't tell which number is right? Write `"use": "ASK THE OWNER: 14 or 30 days?"`. A real difference (sale items, another product) is not a conflict: write `{"fact": "Returns", "ignore": true}`.
 
 ## Step 4: get on the "best X" lists
 
@@ -40,7 +40,7 @@ For each page note: address, which brands it names, is this business on it, are 
 
 ## Why AI picks your rival
 
-Take the rival that wins the question worth most to this business. Compare what an agent can see, row by row:
+Take the rival that wins the question worth most to this business. No answers yet? Take the one the lists name most for the same job. Compare what an agent can see, row by row:
 
 | Row | Where to look |
 |---|---|
@@ -60,6 +60,6 @@ Open their page today. Keep the 4 to 6 rows where you differ, and link the sourc
 
 **Ask.** Use the saved answers to the first 5 questions. Being named and not picked is a separate result, so say both. Don't read meaning into the position: assistants rarely give the same list twice.
 
-**Buy.** Walk the site as a customer: landing page, product or plan, cart or sign-up, up to the payment step. Use a browser tool if there is one. Stop before anything is submitted. Write down each place you got stuck, in order.
+**Buy.** Walk the site as a customer: landing page, product or plan, cart or sign-up, up to the payment step. Use a browser tool if there is one, and press the buttons: a buy button that does nothing looks fine in the text, and it fails step 6. Stop before anything is submitted. Write down each place you got stuck, in order.
 
-**Pass:** named in at least half of the answers, and the walk reached the payment step. **Fix:** otherwise. **Check:** you could not run both halves.
+**Pass:** named in at least half of the answers, and the walk reached the payment step. **Fix:** either half failed. **Check:** a half wasn't run and nothing failed.

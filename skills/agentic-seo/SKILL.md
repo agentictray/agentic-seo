@@ -43,7 +43,7 @@ It writes `agentic-seo/audit.json` and drafts in `agentic-seo/fixes/`. It settle
 Read [references/ask-ai.md](references/ask-ai.md).
 
 1. Write 10 buyer questions: 5 in the words of the category, 5 in the buyer's own words. Save them in `agentic-seo/questions.json`, show them and keep going.
-2. Ask each one 3 times, each in a fresh context that knows nothing about the business. Save every answer in `agentic-seo/answers/`. They want a quick look? Ask the first 5 once.
+2. Ask each one 3 times, each in a fresh context that knows nothing about the business. Save every answer in `agentic-seo/answers/`. They want a quick look? Ask the first 5 once. Can't open a fresh context? ask-ai.md has a fallback, so never skip this part.
 3. Count: `python3 SKILL_DIR/scripts/agentic_seo.py answers`. It prints who AI picks, why this business loses, the names AI searched for by itself, and the pages it read.
 4. Open the most read pages. Note who is on them.
 5. Open the page of the rival that wins the best question. Write down what it shows that this business doesn't, and what AI says against it.

@@ -26,7 +26,7 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 TOOL_UA = "Mozilla/5.0 (compatible; agentic-seo-audit/1.2)"
 POINTS = {
     1: "Stop blocking them",
@@ -474,6 +474,8 @@ def audit(site, extra=(), probe=True, pause=0.5, log=lambda s: None):
     pages, links, seen = {}, {}, set()
     if not refused:
         pages["home"] = Page(home["url"], home["body"])
+        if re.fullmatch(r"localhost|[\d.]+|.*\.local|::1", host):
+            out["site"] = (pages["home"].meta.get("og:site_name") or re.split(r"\s[|\-–—·:]\s", pages["home"].title)[0] or host) + " (local copy)"
         links = classify_links(pages["home"], host)
         wanted = [("page", u) for u in extra]
         for kind in ("pricing" if "pricing" in links else "faq", "product", "shop", "signup", "checkout", "returns"):
@@ -1106,14 +1108,19 @@ def extras(folder, findings, ans, data=None):
         rival = {}
     counts = dict(pages_read(ans)) if ans else {}
     pages = [{**p, "answers": counts.get(page_key(p["url"]), 0)} for p in items("pages", "url")]
-    plan = []
+    plan, asked = [], ans["questions"] if ans else []
+    if not ans:
+        try:
+            asked = load(os.path.join(folder, "questions.json"), {}).get("questions", [])
+        except (ValueError, AttributeError):
+            notes.append("questions.json is not valid JSON.")
     for p in items("plan", "question"):
         q, p = p["question"], ready(p)
         if isinstance(q, int):
-            if not ans or not 1 <= q <= len(ans["questions"]):
+            if not 1 <= q <= len(asked):
                 notes.append(f"plan: there is no question {q} in questions.json.")
                 continue
-            p["picked"], p["question"] = first_pick(ans, q), ans["questions"][q - 1]
+            p["picked"], p["question"] = first_pick(ans, q) if ans else "", asked[q - 1]
         plan.append(p)
     pitches = [ready(p) for p in items("pitches", "to")]
     found = {d["fact"].lower(): d for d in (data or {}).get("disagree", [])}
@@ -1129,7 +1136,8 @@ def extras(folder, findings, ans, data=None):
             with open(os.path.join(fixes, p["file"]), encoding="utf-8") as f:
                 gaps = f.read().count("ASK THE OWNER")
             p["gaps"] = gaps
-    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "facts": list(found.values()), "notes": notes}
+    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "facts": list(found.values()), "notes": notes,
+            "on_lists": [] if ans else collections.Counter(str(n) for p in pages for n in dict.fromkeys(p.get("names") or [])).most_common()}
 
 
 def names_on(p):
@@ -1159,9 +1167,14 @@ def extras_text(x):
                 lines += wrap(a["text"], f"{a['answers']}x  ", "    ")
         lines += [""] + wrap("Your opening: " + r["opening"]) if r.get("opening") else []
     if x["pages"]:
-        lines += ["", "PAGES AI READS, in how many answers"]
-        for p in x["pages"][:5]:
-            lines += wrap(p.get("title") or page_key(p["url"]), f"{p['answers']}x  ", "    ") + wrap(names_on(p), "    ")
+        asked = any(p["answers"] for p in x["pages"])
+        if x["on_lists"]:
+            n = len(x["pages"])
+            lines += ["", "WHO THE LISTS NAME"] + ["From a web search. No AI was asked yet."] + [f"{name:<16}{c} of {n}" for name, c in x["on_lists"][:6]]
+            lines += [f"{'You':<16}{sum(bool(p.get('names_you')) for p in x['pages'])} of {n}"]
+        lines += ["", "PAGES AI READS, in how many answers" if asked else "PAGES A SEARCH FINDS"]
+        for i, p in enumerate(x["pages"][:5], 1):
+            lines += wrap(p.get("title") or page_key(p["url"]), f"{p['answers']}x  " if asked else f"{i}   ", "    ") + wrap(names_on(p), "    ")
     if x["plan"]:
         lines += ["", "PAGES TO PUBLISH"]
         for i, p in enumerate(x["plan"], 1):
@@ -1282,8 +1295,13 @@ def to_markdown(data, points, top, files, history, ans=None, x=None):
         out += ["", f"**Your opening:** {r['opening']}"] if r.get("opening") else []
         out += ["", "This is what an agent can see. It's a likely reason, not proof."]
     if x and x["pages"]:
-        out += ["", "## Pages AI reads", "", "Answers = how many of the newest answers cite it.", "", "| Answers | Page | Who's on it |", "|---|---|---|"]
-        out += [row((p["answers"], f"[{p.get('title') or page_key(p['url'])}]({p['url']})", names_on(p))) for p in x["pages"]]
+        asked = any(p["answers"] for p in x["pages"])
+        if x["on_lists"]:
+            out += ["", "## Who the lists name", "", "From a web search. No AI was asked yet.", "", "| Name | Lists |", "|---|---|"] + [row((name, f"{c} of {len(x['pages'])}")) for name, c in x["on_lists"][:8]]
+            out += [row(("You", f"{sum(bool(p.get('names_you')) for p in x['pages'])} of {len(x['pages'])}"))]
+        out += ["", "## Pages AI reads", "", "Answers = how many of the newest answers cite it."] if asked else ["", "## Pages a search finds"]
+        out += ["", "| Answers | Page | Who's on it |" if asked else "| | Page | Who's on it |", "|---|---|---|"]
+        out += [row((p["answers"] if asked else "", f"[{p.get('title') or page_key(p['url'])}]({p['url']})", names_on(p))) for p in x["pages"]]
     if x and x["plan"]:
         out += ["", "## Pages to publish, in this order", "", "| | Buyer question | AI picks today | Your page |", "|---|---|---|---|"]
         out += [row((i, p["question"], p.get("picked") or p.get("why", ""), link(p["file"]) if p["file"] else "Next")) for i, p in enumerate(x["plan"], 1)]
@@ -1345,7 +1363,13 @@ def extras_html(ans, x, e):
             f"<tr><td>{e(w.get('what', ''))}</td><td>{a(w.get('source'), w.get('them', ''))}</td><td>{e(w.get('you', ''))}</td></tr>" for w in r["rows"]) + "</table>" + ("<ul class=files>" + "".join(f"<li>AI says against it: {e(a_['text'])} <span class=n>({e(a_['answers'])} answers)</span></li>" for a_ in r.get("against", [])) + "</ul>" if r.get("against") else "") + (f"<p class=open><b>Your opening:</b> {e(r['opening'])}</p>" if r.get("opening") else "") + "<p class=sub>This is what an agent can see. It's a likely reason, not proof.</p>"
     li = lambda n, title, status, text: f"<li><span class=n>{n}</span><b>{title}</b><span></span>" + (f"<p>{e(text)}</p>" if text else "") + (f"<p>{status}</p>" if status else "") + "</li>"
     if x["pages"]:
-        out += "<h2>Pages AI reads</h2><p class=sub>And how many of the newest answers cite each one.</p><ol>" + "".join(li(f"{p['answers']}x", a(p["url"], p.get("title") or page_key(p["url"])), "", names_on(p)) for p in x["pages"]) + "</ol>"
+        asked = any(p["answers"] for p in x["pages"])
+        if x["on_lists"]:
+            n = len(x["pages"])
+            out += "<h2>Who the lists name</h2><p class=sub>From a web search. No AI was asked yet.</p><table class=num>" + "".join(f"<tr><td>{e(name)}</td><td>{c} of {n}</td></tr>" for name, c in x["on_lists"][:6])
+            out += f"<tr class=you><td>You</td><td>{sum(bool(p.get('names_you')) for p in x['pages'])} of {n}</td></tr></table>"
+        out += "<h2>Pages AI reads</h2><p class=sub>And how many of the newest answers cite each one.</p><ol>" if asked else "<h2>Pages a search finds</h2><ol>"
+        out += "".join(li(f"{p['answers']}x" if asked else i, a(p["url"], p.get("title") or page_key(p["url"])), "", names_on(p)) for i, p in enumerate(x["pages"], 1)) + "</ol>"
     if x["plan"]:
         out += "<h2>Pages to publish, in this order</h2><ol>" + "".join(
             li(i, e(p["question"]), ready(p["file"]), f"AI picks {p['picked']}" if p.get("picked") else p.get("why", "")) for i, p in enumerate(x["plan"], 1)) + "</ol>"

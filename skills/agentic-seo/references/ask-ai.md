@@ -2,7 +2,7 @@
 
 ## The 10 questions
 
-Write them the way a buyer talks to an assistant. No brand of theirs in any of them. Give each one a real detail: a job, a budget, a size, a tool they already use.
+Write them the way a buyer talks to an assistant. No brand of theirs in any of them. Give each one a real detail: a job, a budget, a size, a tool they already use. Don't write a question that only this product can answer ("which lamp folds away in 2 seconds?"). It would test nothing.
 
 **1 to 5 use the words of your category.** These count for the score.
 
@@ -12,7 +12,7 @@ Write them the way a buyer talks to an assistant. No brand of theirs in any of t
 4. A problem: "How do I fix [problem]?"
 5. A decision: "What are the best alternatives to [best-known rival]?"
 
-**6 to 10 are the buyer's own words.** Many people don't know your category exists. List the words your industry uses for the product: the category, its synonyms, "tool", "software", every rival. Then write 5 questions from the day the problem shows up, with none of those words in them. Not "best dictation software". "How do I answer emails faster without typing?"
+**6 to 10 are the buyer's own words.** Many people don't know the category exists. List the words your industry uses for the product: the category, its synonyms, "tool", "software", every rival. Then write 5 questions from the day the problem shows up, with none of those words in them. Not "best dictation software". "How do I answer emails faster without typing?"
 
 Show them to the person. They know what customers really ask, and sales calls and support emails are the best source. Save them in `agentic-seo/questions.json`:
 
@@ -33,7 +33,15 @@ Next month, ask the same questions with the same assistant. Add new ones at the 
 
 ## Ask
 
-Ask each question 3 times, each time in a fresh context with web search: a new subagent if you can start one, or a new chat the person opens. Run them in parallel. Say this and nothing else:
+Ask each question 3 times, each time in a fresh context with web search and default settings. Use the first of these that works:
+
+1. **New subagents**, in parallel.
+2. **A command line assistant that's signed in here**, from an empty folder: `claude -p "..."` or `codex exec "..."`. One try is enough to know.
+3. **The person.** Give them the questions, ready to paste into new chats in ChatGPT, Claude, Perplexity or Gemini, and ask for the answers back. Don't stop there: do the fallback below now, and redo the report when the answers come.
+
+Never answer the questions yourself in this chat. You already know the business, so it isn't a test.
+
+Say this and nothing else:
 
 ```
 [the question]
@@ -41,7 +49,9 @@ Ask each question 3 times, each time in a fresh context with web search: a new s
 Answer as you would for a person asking this. Search the web first. At the end, add "Searches:" with every search you ran, word for word, in order, and "Pages used:" with the full URL of each page you used.
 ```
 
-Don't mention the business, this check or the website. A context that already knows the business is not a test.
+Don't mention the business, this check or the website.
+
+**Fallback: nobody to ask right now.** Search the web yourself for each question. Open the lists and reviews that come up and record who is on each one in `pages`. The report then counts who the lists name, and says no AI was asked. Everything else still works: take the rival the lists name most, compare it, write the pages and the pitches. Leave step 7 as `check`, unless the walk to the payment step failed.
 
 That's 30 short chats. If the person wants a quick run, ask questions 1 to 5 once each and say it's a rough look.
 

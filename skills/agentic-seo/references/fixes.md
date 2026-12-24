@@ -1,6 +1,6 @@
 # The fix files
 
-Every file is a draft for the owner to approve. Mark each gap `ASK THE OWNER: ...`. Don't fill a gap with a guess.
+Every file is a draft for the owner to approve. Mark each gap `ASK THE OWNER: ...`. Don't fill a gap with a guess. If the site gives two prices, write the one on the product or pricing page in the drafts and ask about it once, in `facts`. A page with a gap in every line is no use to anyone: leave out what you don't know and it doesn't need.
 
 ## robots.txt
 The script writes a group that lets the blocked search and user crawlers in and keeps the site's private paths private. Merge it into the live file and remove the older group for the same bots.
@@ -33,14 +33,14 @@ Then list the trust facts that are missing (warranty, returns, who sells it, rea
 ## pages/
 The content plan. One page for each buyer question that has none, ready to publish, 5 at most. Name them in the order to publish: `1-dark-on-video-calls.md`.
 
-Order: questions where AI picks nobody yet, then questions where a rival wins with a page you can beat, then the rest. Leave out the plain "best [category]" question. A store that ranks itself first convinces nobody, so win that one with the lists.
+Order: questions where AI picks nobody yet, then questions where a rival wins with a page you can beat, then the rest. No answers saved yet? Start with the questions this product fits best. Leave out the plain "best [category]" question. A store that ranks itself first convinces nobody, so win that one with the lists.
 
 Each page:
 
 - Title = the buyer's question, word for word.
 - First lines = the answer: one sentence, then 2 to 5 more on who it's for, what's included and the limit. 75 to 150 words, with the business's name, the price and one number. Read it alone. If it needs the text around it, rewrite it.
 - The other headings are questions too.
-- A table against the rivals the answers picked. Prices you read today, each with a link. Say what they do better.
+- A table against the rivals the answers picked, or the ones the lists name most. Prices you read today, each with a link. Say what they do better.
 - Who should skip it.
 - The date it was updated.
 
@@ -52,7 +52,7 @@ Already have a page on the topic? Improve that one. Don't publish a second page 
 A table for the pages that sell: page, heading now, new heading, first sentence. The new heading is the question a buyer has at that point. The first sentence answers it on its own. `headings` in the audit lists what's there now. Keep the text under each one.
 
 ## pitches/
-One short email for each list that names a rival and not this business, 3 to 5 at most. Best first: a page AI read often, that names a rival for the same job. The owner sends them. You never do.
+One short email for each list that names a rival and not this business, 3 to 5 at most. Best first: a page AI read often (or a search shows first), that names a rival for the same job. The owner sends them. You never do.
 
 - Top of the file: the page, how to reach them, the date you checked, who is on it.
 - The email, under 100 words: what is missing from their page, the product with its price and one or two facts, the offer to test it. No flattery and no payment for a good word.

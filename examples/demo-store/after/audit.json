@@ -1,5 +1,5 @@
 {
-  "tool": "agentic-seo 1.2.0",
+  "tool": "agentic-seo 1.2.1",
   "site": "northbeam.example (demo store)",
   "url": "https://northbeam.example",
   "date": "2026-12-24",
@@ -32,7 +32,7 @@
       "kind": "checkout",
       "url": "https://northbeam.example/cart.html",
       "title": "Cart | Northbeam Lamps",
-      "words_without_javascript": 5,
+      "words_without_javascript": 8,
       "structured_data": [],
       "hidden_from_search": []
     },
