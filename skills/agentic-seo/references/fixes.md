@@ -31,14 +31,32 @@ If two rivals are at the same price, better return terms are a strong reason for
 Then list the trust facts that are missing (warranty, returns, who sells it, real reviews, certifications) and ask which of them are true today. Ask for something they can look up: "How many orders in 2026?", "Which customer can we name?", "What was the time before and after?"
 
 ## pages/
-One file per missing answer, 3 at most. Title = the buyer's question. First lines = the answer. Then the price, a comparison table where it helps, who it is not for, and the date it was updated. Name rivals fairly, with prices you read today and a link.
+The content plan. One page for each buyer question that has none, ready to publish, 5 at most. Name them in the order to publish: `1-dark-on-video-calls.md`.
 
-## mentions.md
-1. Outside pages from point 4, ranked by how many of the 5 questions they came up for. For each: address, how to get on it, what to send.
-2. Wrong facts to correct, with the page and the right value.
-3. A short review request for real customers. No reward, no script for what to say.
+Order: questions where AI picks nobody yet, then questions where a rival wins with a page you can beat, then the rest. Leave out the plain "best [category]" question. A store that ranks itself first convinces nobody, so win that one with the lists.
 
-## Purchase blockers (point 6)
+Each page:
+
+- Title = the buyer's question, word for word.
+- First lines = the answer, with the product and the price in it.
+- A table against the rivals the answers picked. Prices you read today, each with a link. Say what they do better.
+- Who should skip it.
+- The date it was updated.
+
+Then add 1 to 3 next questions to the plan without a file. Take them from what the answers kept raising ("glasses came up in 6 of the 15 answers"), not from your own guess.
+
+## pitches/
+One short email for each list that names a rival and not this business, 3 to 5 at most. Best first: a page AI read often, that names a rival for the same job. The owner sends them. You never do.
+
+- Top of the file: the page, how to reach them, the date you checked, who is on it.
+- The email, under 100 words: what is missing from their page, the product with its price and one or two facts, the offer to test it. No flattery and no payment for a good word.
+- An entry they can paste.
+
+Write a contact only if you saw it on their site. Don't guess an address. Skip a rival's own page, and say so when a list sells its places.
+
+Then `mentions.md`, only if needed: wrong facts to correct on outside pages, and a short review request for real customers. No reward, no script for what to say.
+
+## Purchase blockers (step 6)
 Put them in the report, in the order an agent meets them. Then the way to pay that fits the business:
 
 - Shop: guest checkout first. Then a product feed, then Google's UCP where it is available.
@@ -46,4 +64,4 @@ Put them in the report, in the order an agent meets them. Then the way to pay th
 - Data or API sold per call: x402 or machine payments from the payment provider.
 - Local or service business: public price and online booking.
 
-If they sell by invite or by sales call on purpose, say what an agent can't do and leave the choice to them. The point still scores as a fix, because it describes what an agent meets.
+If they sell by invite or by sales call on purpose, say what an agent can't do and leave the choice to them. The step still scores as a fix, because it describes what an agent meets.

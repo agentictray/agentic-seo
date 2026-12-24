@@ -3,6 +3,20 @@
   "3": {
    "status": "fix",
    "evidence": "You say \"world-class\", \"loved by thoughtful people everywhere\" and \"industry-leading\", with nothing behind them. No warranty. No return policy."
+  },
+  "2": {
+   "status": "fix",
+   "evidence": "None of your pages answers any of the 5 buyer questions.",
+   "fix": "Publish the 4 pages in fixes/pages/"
+  },
+  "4": {
+   "status": "fix",
+   "evidence": "You're on 0 of the 5 outside pages we opened. Rigworthy's guide names Lume Cube \"Best for Video Calls\".",
+   "fix": "Send the 3 pitches in fixes/pitches/"
+  },
+  "7": {
+   "status": "fix",
+   "evidence": "Claude named you in 0 of 15 answers. At the checkout, an agent can't tell the 2 boxes apart."
   }
  },
  "fix_first": [
@@ -17,6 +31,133 @@
   {
    "title": "Label the 2 checkout boxes",
    "why": "An agent can't tell which one is the email and which is the address."
+  }
+ ],
+ "rival": {
+  "name": "Lume Cube",
+  "question": "Which desk lamp makes me look good on video calls?",
+  "rows": [
+   {
+    "what": "Tested by",
+    "them": "Tom's Guide, July 2026",
+    "you": "Nobody",
+    "source": "https://www.tomsguide.com/cameras-photography/lume-cube-edge-light-2-0-review"
+   },
+   {
+    "what": "On a list",
+    "them": "\"Best for Video Calls\"",
+    "you": "None",
+    "source": "https://rigworthy.com/guides/best-desk-lamps-for-home-office"
+   },
+   {
+    "what": "Reviews",
+    "them": "530, 4.8 of 5",
+    "you": "None",
+    "source": "https://lumecube.com/products/edge-light-2-0-black-led-desk-lamp"
+   },
+   {
+    "what": "Price",
+    "them": "$149.99 in the text",
+    "you": "Hidden in a script",
+    "source": "https://lumecube.com/products/edge-light-2-0-black-led-desk-lamp"
+   },
+   {
+    "what": "Video calls",
+    "them": "Its own section",
+    "you": "Not a word",
+    "source": "https://lumecube.com/products/edge-light-2-0-black-led-desk-lamp"
+   }
+  ],
+  "opening": "Their product page has no CRI, no color range and no return window. Put yours next to the price."
+ },
+ "pages": [
+  {
+   "url": "https://tomsguide.com/best-picks/best-desk-lamps",
+   "title": "Tom's Guide, best desk lamp",
+   "names": [
+    "BenQ"
+   ],
+   "names_you": false
+  },
+  {
+   "url": "https://www.tomsguide.com/cameras-photography/lume-cube-edge-light-2-0-review",
+   "title": "Tom's Guide, Edge Light 2.0 review",
+   "names": [
+    "Lume Cube"
+   ],
+   "names_you": false
+  },
+  {
+   "url": "https://rigworthy.com/guides/best-desk-lamps-for-home-office",
+   "title": "Rigworthy, best desk lamps",
+   "names": [
+    "UPLIFT",
+    "BenQ",
+    "Lume Cube"
+   ],
+   "names_you": false
+  },
+  {
+   "url": "https://www.digitalcameraworld.com/buying-guides/best-lights-for-zoom-calls",
+   "title": "Digital Camera World, Zoom lights",
+   "names": [
+    "Lume Cube",
+    "Godox",
+    "Razer"
+   ],
+   "names_you": false
+  },
+  {
+   "url": "https://www.popsci.com/reviews/best-desk-lamps",
+   "title": "Popular Science, best desk lamps",
+   "names": [
+    "Eppiebasic",
+    "BenQ",
+    "Dyson"
+   ],
+   "names_you": false
+  }
+ ],
+ "plan": [
+  {
+   "question": 4,
+   "file": "pages/1-dark-on-video-calls.md"
+  },
+  {
+   "question": 2,
+   "file": "pages/2-lamp-for-video-calls.md"
+  },
+  {
+   "question": 3,
+   "file": "pages/3-dimmable-lamp-under-150.md"
+  },
+  {
+   "question": 5,
+   "file": "pages/4-screenbar-alternatives.md"
+  },
+  {
+   "question": "How do I stop glare on my glasses on video calls?",
+   "why": "Comes up in 6 of the 15 answers"
+  }
+ ],
+ "pitches": [
+  {
+   "to": "Rigworthy, best desk lamps",
+   "url": "https://rigworthy.com/guides/best-desk-lamps-for-home-office",
+   "why": "1 pick for video calls: your rival",
+   "file": "pitches/1-rigworthy.md"
+  },
+  {
+   "to": "Digital Camera World, Zoom lights",
+   "url": "https://www.digitalcameraworld.com/buying-guides/best-lights-for-zoom-calls",
+   "why": "9 lights, no desk lamp",
+   "file": "pitches/2-digital-camera-world.md"
+  },
+  {
+   "to": "Popular Science, best desk lamps",
+   "url": "https://www.popsci.com/reviews/best-desk-lamps",
+   "why": "7 lamps, none for video calls",
+   "file": "pitches/3-popular-science.md"
   }
  ]
 }

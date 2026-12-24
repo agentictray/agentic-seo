@@ -1,14 +1,14 @@
 {
-  "tool": "agentic-seo 1.0.0",
+  "tool": "agentic-seo 1.1.0",
   "site": "northbeam.example (demo store)",
   "url": "https://northbeam.example",
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "pages": [
     {
       "kind": "home",
       "url": "https://northbeam.example",
       "title": "Northbeam Lamps | Premium desk lamps",
-      "words_without_javascript": 118,
+      "words_without_javascript": 164,
       "structured_data": [],
       "hidden_from_search": []
     },
@@ -37,7 +37,7 @@
       "evidence": [
         "Your robots.txt lets in all 8 AI bots we check.",
         "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot.",
-        "Your text is there before JavaScript runs (118 words on the home page)."
+        "Your text is there before JavaScript runs (164 words on the home page)."
       ],
       "blocked_bots": [],
       "probes": {
@@ -173,7 +173,11 @@
   "site_pages": {
     "https://northbeam.example/": "Home",
     "https://northbeam.example/products/arc-lamp.html": "Arc Lamp",
-    "https://northbeam.example/cart.html": "Cart"
+    "https://northbeam.example/cart.html": "Cart",
+    "https://northbeam.example/guides/dark-on-video-calls.html": "I look dark and yellow on video calls. How do I fix my lighting?",
+    "https://northbeam.example/guides/lamp-for-video-calls.html": "Which desk lamp makes me look good on video calls?",
+    "https://northbeam.example/guides/dimmable-lamp-under-150.html": "What's a good dimmable desk lamp under $150?",
+    "https://northbeam.example/guides/screenbar-alternatives.html": "What are the best alternatives to the BenQ ScreenBar?"
   },
   "requests": 8
 }

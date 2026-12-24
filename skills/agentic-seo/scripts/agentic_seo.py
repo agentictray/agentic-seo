@@ -2,18 +2,22 @@
 """agentic-seo: check if AI agents can find a site, pick it and buy from it.
 
   python3 agentic_seo.py audit  mystore.com          read the site, write agentic-seo/audit.json and fixes/
-  python3 agentic_seo.py report                      merge audit.json with findings.json, write the report
+  python3 agentic_seo.py answers                     count who the saved AI answers pick, and which pages they read
+  python3 agentic_seo.py report                      merge it all with findings.json, write the report
 
 Standard library only. Reads public pages, sends about a dozen requests with a
 pause between them, never logs in, never submits a form, sends no telemetry.
 """
 import argparse
+import collections
+import csv
 import datetime
 import html
 import json
 import os
 import re
 import sys
+import textwrap
 import time
 import urllib.error
 import urllib.parse
@@ -21,8 +25,8 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.0.0"
-TOOL_UA = "Mozilla/5.0 (compatible; agentic-seo-audit/1.0)"
+VERSION = "1.1.0"
+TOOL_UA = "Mozilla/5.0 (compatible; agentic-seo-audit/1.1)"
 POINTS = {
     1: "Stop blocking them",
     2: "Answer the exact question",
@@ -788,19 +792,263 @@ def build_fixes(out, pages, groups, rb):
 
 # ---------------------------------------------------------------- report
 
-def merge(audit_data, findings):
+ANSWER_FILE = re.compile(r"^q(\d+)-(\d+)\.(?:md|txt)$", re.I)
+URL_RE = re.compile(r"https?://[^\s<>()\[\]\"'`|]+")
+WIDTH = 46
+
+
+def page_key(url):
+    """One key per article, so the www, AMP and UK copies of a page count as one."""
+    u = urllib.parse.urlsplit(url.rstrip(".,;:*"))
+    host = re.sub(r"^(?:www|amp|m)\.", "", u.netloc.lower())
+    return host + re.sub(r"^/(?:us|uk|au|ca)(?=/)", "", u.path).rstrip("/")
+
+
+def says(text, names):
+    return any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text, re.I) for n in names if n)
+
+
+def read_answers(folder):
+    """Read answers/<date>/<assistant>/q<question>-<run>.md. Line 1 is "picks: A; B", the rest is the answer as given."""
+    root = os.path.join(folder, "answers")
+    if not os.path.isdir(root):
+        return None
+    try:
+        setup = load(os.path.join(folder, "questions.json"), {})
+    except ValueError as e:
+        sys.exit(f"questions.json is not valid JSON: {e}")
+    brand, questions = setup.get("brand", ""), setup.get("questions", [])
+    if not brand or not questions:
+        sys.exit(f'{folder}/questions.json needs "brand" and "questions".')
+    you = [brand] + list(setup.get("also_called", []))
+    rows, notes = [], []
+    for base, _, names in sorted(os.walk(root)):
+        where = os.path.relpath(base, root).split(os.sep)
+        for name in sorted(names):
+            m = ANSWER_FILE.match(name)
+            label = "/".join(where + [name])
+            if not m or len(where) != 2 or not re.match(r"^\d{4}-\d\d-\d\d$", where[0]):
+                notes.append(f"{label}: skipped. Use answers/2026-01-31/chatgpt/q1-1.md.")
+                continue
+            q = int(m[1])
+            if not 1 <= q <= len(questions):
+                notes.append(f"{label}: skipped. There is no question {q} in questions.json.")
+                continue
+            with open(os.path.join(base, name), encoding="utf-8") as f:
+                head, _, body = f.read().partition("\n")
+            if not head.lower().startswith("picks:"):
+                notes.append(f'{label}: skipped. Line 1 must be "picks: A; B" or "picks: none".')
+                continue
+            picks, seen = [], set()
+            for pick in (x.strip() for x in head[6:].split(";")):
+                if not pick or pick.lower() in ("none", "nobody") or pick.lower() in seen:
+                    continue
+                if not says(body, you if says(pick, you) else [pick]):
+                    notes.append(f'{label}: "{pick}" is not in the answer, so it does not count.')
+                    continue
+                seen.add(pick.lower())
+                picks.append(brand if says(pick, you) else pick)
+            rows.append({"date": where[0], "assistant": where[1], "question": q, "picks": picks, "named": says(body, you),
+                         "pages": sorted({page_key(u) for u in URL_RE.findall(body)})})
+    return {"brand": brand, "questions": questions, "rows": rows, "notes": notes} if rows else None
+
+
+def tracker(ans):
+    """For each assistant: how often every name gets picked, date by date, over the questions asked on all those dates."""
+    out = []
+    for who in sorted({r["assistant"] for r in ans["rows"]}):
+        mine = [r for r in ans["rows"] if r["assistant"] == who]
+        dates = sorted({r["date"] for r in mine})[-12:]
+        shared = set.intersection(*({r["question"] for r in mine if r["date"] == d} for d in dates))
+        months, spelling = [], {}
+        for d in dates:
+            rows = [r for r in mine if r["date"] == d and r["question"] in shared]
+            picks = collections.Counter()
+            for r in rows:
+                for name in r["picks"]:
+                    picks[spelling.setdefault(name.lower(), name)] += 1
+            months.append({"date": d, "answers": len(rows), "picks": picks, "named": sum(r["named"] for r in rows)})
+        rivals = {n for m in months for n in m["picks"]} - {ans["brand"]}
+        rivals = sorted(rivals, key=lambda n: (-months[-1]["picks"][n], -sum(m["picks"][n] for m in months), n.lower()))
+        out.append({"assistant": who, "months": months, "rivals": rivals, "shared": sorted(shared)})
+    return out
+
+
+def latest(ans):
+    last = max(r["date"] for r in ans["rows"])
+    return [r for r in ans["rows"] if r["date"] == last]
+
+
+def pages_read(ans):
+    return collections.Counter(p for r in latest(ans) for p in r["pages"]).most_common()
+
+
+def first_pick(ans, q):
+    """Who the newest answers put first for one question: 'Lume Cube, 3 of 3'."""
+    rows = [r for r in latest(ans) if r["question"] == q]
+    if not rows:
+        return ""
+    first = collections.Counter(r["picks"][0] for r in rows if r["picks"])
+    if not first:
+        return "nobody yet"
+    name, n = first.most_common(1)[0]
+    return f"{name} first, {n} of {len(rows)}"
+
+
+def day(date):
+    d = datetime.date.fromisoformat(date)
+    return f"{d.day} {d:%b}"
+
+
+def next_month(date):
+    d = datetime.date.fromisoformat(date)
+    return datetime.date(d.year + d.month // 12, d.month % 12 + 1, min(d.day, 28)).isoformat()
+
+
+def nice(assistant):
+    known = {"chatgpt": "ChatGPT", "claude": "Claude", "perplexity": "Perplexity", "gemini": "Gemini", "copilot": "Copilot"}
+    return known.get(assistant.lower(), assistant)
+
+
+def tracker_table(t, brand, months=12, rivals=5):
+    """Header and rows for one assistant, the owner last."""
+    shown = t["months"][-months:]
+    head = [""] + [day(m["date"]) for m in shown]
+    rows = [[n] + [f"{m['picks'][n]} of {m['answers']}" for m in shown] for n in t["rivals"][:rivals]]
+    return head, rows + [["You"] + [f"{m['picks'][brand]} of {m['answers']}" for m in shown]]
+
+
+def tracker_csv(ans, path):
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["date", "assistant", "name", "picked_in", "answers"])
+        for t in tracker(ans):
+            for m in t["months"]:
+                for name in [ans["brand"]] + t["rivals"]:
+                    w.writerow([m["date"], t["assistant"], name, m["picks"][name], m["answers"]])
+
+
+def wrap(text, first="", rest=None):
+    return textwrap.wrap(str(text), WIDTH, initial_indent=first, subsequent_indent=first if rest is None else rest,
+                         break_long_words=False, break_on_hyphens=False) or [first.rstrip()]
+
+
+def columns(cells, widths):
+    """One table row, each cell wrapped inside its own column."""
+    parts = [textwrap.wrap(str(c), w - 1, break_long_words=False) or [""] for c, w in zip(cells, widths)]
+    return ["".join((p[i] if i < len(p) else "").ljust(w) for p, w in zip(parts, widths)).rstrip()
+            for i in range(max(map(len, parts)))]
+
+
+def picks_text(ans):
+    lines = []
+    for t in tracker(ans):
+        head, rows = tracker_table(t, ans["brand"], months=3)
+        widths = [16] + [10] * (len(head) - 1)
+        lines += ["", f"WHO {nice(t['assistant']).upper()} PICKS"] + columns(head, widths)
+        for r in rows:
+            lines += columns(r, widths)
+    return lines + [f"Ask again on {day(next_month(max(r['date'] for r in ans['rows'])))}."]
+
+
+def extras(folder, findings, ans):
+    """The rival, page, plan and pitch parts of findings.json, kept only where they hold up."""
+    notes, fixes = [], os.path.join(folder, "fixes")
+    items = lambda key, need: [x for x in findings.get(key) or [] if isinstance(x, dict) and x.get(need)]
+    def ready(item):
+        f = item.get("file")
+        if f and not os.path.isfile(os.path.join(fixes, f)):
+            notes.append(f"fixes/{f} is not there, so it is not shown as ready.")
+            f = ""
+        return {**item, "file": f or ""}
+    rival = findings.get("rival") if isinstance(findings.get("rival"), dict) else {}
+    if rival and not (rival.get("name") and rival.get("rows")):
+        rival = {}
+    if rival and ans and not any(says(p, [rival["name"]]) for r in ans["rows"] for p in r["picks"]):
+        notes.append(f"No saved answer picks {rival['name']}, so the comparison is left out.")
+        rival = {}
+    counts = dict(pages_read(ans)) if ans else {}
+    pages = [{**p, "answers": counts.get(page_key(p["url"]), 0)} for p in items("pages", "url")]
+    plan = []
+    for p in items("plan", "question"):
+        q, p = p["question"], ready(p)
+        if isinstance(q, int):
+            if not ans or not 1 <= q <= len(ans["questions"]):
+                notes.append(f"plan: there is no question {q} in questions.json.")
+                continue
+            p["picked"], p["question"] = first_pick(ans, q), ans["questions"][q - 1]
+        plan.append(p)
+    pitches = [ready(p) for p in items("pitches", "to")]
+    for p in pitches:
+        if p["file"]:
+            with open(os.path.join(fixes, p["file"]), encoding="utf-8") as f:
+                gaps = f.read().count("ASK THE OWNER")
+            p["gaps"] = gaps
+    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "notes": notes}
+
+
+def names_on(p):
+    names = [str(n) for n in p.get("names") or []]
+    if p.get("names_you"):
+        return "You're on it" + (f", with {', '.join(names[:3])}" if names else "")
+    return f"Names {', '.join(names[:3])}, not you" if names else "Names no product" if p.get("names") == [] else "You're not on it"
+
+
+def extras_text(x):
+    lines = []
+    if x["rival"]:
+        r, widths = x["rival"], (12, 17, 17)
+        lines += ["", f"WHY AI PICKS {r['name'].upper()}"] + columns(("", r["name"], "You"), widths)
+        for row in r["rows"]:
+            lines += columns((row.get("what", ""), row.get("them", ""), row.get("you", "")), widths)
+        lines += [""] + wrap("Your opening: " + r["opening"]) if r.get("opening") else []
+    if x["pages"]:
+        lines += ["", "PAGES AI READS, in how many answers"]
+        for p in x["pages"][:5]:
+            lines += wrap(p.get("title") or page_key(p["url"]), f"{p['answers']}x  ", "    ") + wrap(names_on(p), "    ")
+    if x["plan"]:
+        lines += ["", "PAGES TO PUBLISH"]
+        for i, p in enumerate(x["plan"], 1):
+            lines += wrap(p["question"], f"{i}  ", "   ")
+            lines += wrap(f"AI picks {p['picked']}" if p.get("picked") else p.get("why", ""), "   ")
+            lines += ["   " + (f"Ready: {p['file']}" if p["file"] else "Next")]
+    if x["pitches"]:
+        lines += ["", "PITCHES TO SEND"]
+        for i, p in enumerate(x["pitches"], 1):
+            lines += wrap(p["to"], f"{i}  ", "   ") + (wrap(p["why"], "   ") if p.get("why") else [])
+            lines += [f"   Ready: {p['file']}"] if p["file"] else []
+    return lines
+
+
+def from_answers(ans, x):
+    """What the saved answers settle on their own for steps 4 and 7. They can fail a step, never pass it."""
+    out = {}
+    if ans:
+        worst = min(((sum(r["named"] for r in rows), len(rows), who) for who in {r["assistant"] for r in latest(ans)}
+                     for rows in [[r for r in latest(ans) if r["assistant"] == who]]), key=lambda t: t[0] / t[1])
+        if worst[0] * 2 < worst[1]:
+            out[7] = f"{nice(worst[2])} named you in {worst[0]} of {worst[1]} answers."
+    on = sum(bool(p.get("names_you")) for p in x["pages"])
+    if len(x["pages"]) > 2 and on < 2:
+        out[4] = f"You're on {on} of the {len(x['pages'])} pages we opened."
+    return out
+
+
+def merge(audit_data, findings, settled=None):
     """The agent's findings complete or overrule the script, but only with evidence."""
     points, problems = {}, []
     for n, name in POINTS.items():
         a = audit_data.get("points", {}).get(str(n), {"status": "check"})
+        if settled and n in settled:
+            a = {"status": "fix", "problems": [settled[n]]}
         f = (findings.get("points") or {}).get(str(n), {})
         status = f.get("status", a["status"])
         if status not in STATUSES:
-            problems.append(f"Point {n}: status must be one of {', '.join(STATUSES)}.")
+            problems.append(f"Step {n}: status must be one of {', '.join(STATUSES)}.")
             status = "check"
         why = f.get("evidence") or " ".join(a.get("problems") or a.get("to_confirm") or a.get("evidence") or []) or a.get("todo", "")
         if f.get("status") in ("pass", "fix") and not f.get("evidence"):
-            problems.append(f"Point {n}: '{f['status']}' needs evidence, so it stays unchecked.")
+            problems.append(f"Step {n}: '{f['status']}' needs evidence, so it stays unchecked.")
             status = "check"
         points[n] = {"name": name, "status": status, "why": clean(str(why)), "fix": clean(str(f.get("fix", "")))}
     return points, problems
@@ -827,11 +1075,11 @@ def scoreboard(site, points, top):
     lines = [f"AGENTIC-SEO   {site}   {score} of 7" + (f" ({open_points(points)})" if open_points(points) else ""), ""]
     lines += [f"{n}  {p['name']:<34}{LABEL[p['status']]}" for n, p in points.items()]
     if top:
-        lines += ["", "FIX FIRST"] + [f"{i}. {t['title']}" for i, t in enumerate(top, 1)]
+        lines += ["", "FIX FIRST"] + [x for i, t in enumerate(top, 1) for x in wrap(t["title"], f"{i}  ", "   ")]
     return "\n".join(lines)
 
 
-def to_markdown(data, points, top, files, history):
+def to_markdown(data, points, top, files, history, ans=None, x=None):
     score = sum(p["status"] == "pass" for p in points.values())
     out = [f"# {data['site']}: {score} of 7", "", f"Checked on {data['date']} with agentic-seo." + (f" {open_points(points)}." if open_points(points) else ""), ""]
     if len(history) > 1:
@@ -842,6 +1090,31 @@ def to_markdown(data, points, top, files, history):
     out += ["## The 7 steps", "", "| | Step | Result | What we saw |", "|---|---|---|---|"]
     esc = lambda s: str(s).replace("|", "\\|")
     out += [f"| {n} | {p['name']} | {LABEL[p['status']]} | {esc(p['why'])} |" for n, p in points.items()]
+    row = lambda cells: "| " + " | ".join(esc(c) for c in cells) + " |"
+    link = lambda f: f"[{f}](fixes/{urllib.parse.quote(f)})"
+    if ans:
+        out += ["", "## Who AI picks"]
+        for t in tracker(ans):
+            head, rows = tracker_table(t, ans["brand"])
+            out += ["", f"{nice(t['assistant'])}, {len(t['shared'])} questions. How many answers pick each one:", "", row(head), "|---" * len(head) + "|"] + [row(r) for r in rows]
+        out += ["", f"Ask the same questions again on {next_month(max(r['date'] for r in ans['rows']))}. The answers are in [answers/](answers), the counts in [tracker.csv](tracker.csv)."]
+    if x and x["rival"]:
+        r = x["rival"]
+        out += ["", f"## Why AI picks {r['name']}", ""] + ([f"On \"{r['question']}\"", ""] if r.get("question") else [])
+        out += [row(("", r["name"], "You")), "|---|---|---|"]
+        out += [row((w.get("what", ""), f"[{w['them']}]({w['source']})" if w.get("source") else w.get("them", ""), w.get("you", ""))) for w in r["rows"]]
+        out += ["", f"**Your opening:** {r['opening']}"] if r.get("opening") else []
+        out += ["", "This is what an agent can see. It's a likely reason, not proof."]
+    if x and x["pages"]:
+        out += ["", "## Pages AI reads", "", "Answers = how many of the newest answers cite it.", "", "| Answers | Page | Who's on it |", "|---|---|---|"]
+        out += [row((p["answers"], f"[{p.get('title') or page_key(p['url'])}]({p['url']})", names_on(p))) for p in x["pages"]]
+    if x and x["plan"]:
+        out += ["", "## Pages to publish, in this order", "", "| | Buyer question | AI picks today | Your page |", "|---|---|---|---|"]
+        out += [row((i, p["question"], p.get("picked") or p.get("why", ""), link(p["file"]) if p["file"] else "Next")) for i, p in enumerate(x["plan"], 1)]
+    if x and x["pitches"]:
+        out += ["", "## Pitches to send", ""]
+        out += [f"{i}. " + (f"[{p['to']}]({p['url']})" if p.get("url") else p["to"]) + (f": {p['why']}" if p.get("why") else "") + (f" {link(p['file'])}" if p["file"] else "")
+                for i, p in enumerate(x["pitches"], 1)]
     if files:
         out += ["", "## Your fixes, already written", ""] + [f"- [{f}](fixes/{urllib.parse.quote(f)})" for f in files]
     if data.get("notes"):
@@ -860,11 +1133,38 @@ main{max-width:680px;margin:0 auto;padding:56px 24px 40px}
 ol,ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px}
 li>.n{color:var(--dim);font-variant-numeric:tabular-nums}li>b{font-weight:600;overflow-wrap:anywhere}li>p{grid-column:2/4;margin:2px 0 0;color:var(--dim);font-size:15px;overflow-wrap:anywhere}
 .s{font-weight:600;font-size:15px;white-space:nowrap}.pass{color:var(--ok)}.fix{color:var(--bad)}.check{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 0}td,th{border-top:1px solid var(--line);padding:10px 12px 10px 0;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{border:0;color:var(--dim);font-weight:400}td:first-child{font-weight:600}tr.you td{color:var(--bad);font-weight:600}table.num td{font-variant-numeric:tabular-nums}a{color:inherit}.open{margin:14px 0 0}.sub{color:var(--dim);margin:2px 0 0;font-size:15px}
 .files a{color:inherit}.files li{display:block}footer{margin-top:44px;color:var(--dim);font-size:14px}footer a{color:inherit}
 """
 
 
-def to_html(data, points, top, files, history):
+def extras_html(ans, x, e):
+    out = ""
+    a = lambda url, text: f"<a href='{e(url)}'>{e(text)}</a>" if re.match(r"https?://", str(url or "")) else e(text)
+    ready = lambda f: f"<a href='fixes/{e(urllib.parse.quote(f))}'>{e(f)}</a>" if f else "Next"
+    for t in tracker(ans) if ans else []:
+        head, rows = tracker_table(t, ans["brand"])
+        out += f"<h2>Who {e(nice(t['assistant']))} picks</h2><table class=num><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>"
+        out += "".join(f"<tr{' class=you' if r is rows[-1] else ''}>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
+    if ans:
+        out += f"<p class=sub>Ask the same questions again on {e(day(next_month(max(r['date'] for r in ans['rows']))))}.</p>"
+    if x["rival"]:
+        r = x["rival"]
+        out += f"<h2>Why AI picks {e(r['name'])}</h2>" + (f"<p class=sub>{e(r['question'])}</p>" if r.get("question") else "")
+        out += f"<table><tr><th></th><th>{e(r['name'])}</th><th>You</th></tr>" + "".join(
+            f"<tr><td>{e(w.get('what', ''))}</td><td>{a(w.get('source'), w.get('them', ''))}</td><td>{e(w.get('you', ''))}</td></tr>" for w in r["rows"]) + "</table>" + (f"<p class=open><b>Your opening:</b> {e(r['opening'])}</p>" if r.get("opening") else "") + "<p class=sub>This is what an agent can see. It's a likely reason, not proof.</p>"
+    li = lambda n, title, status, text: f"<li><span class=n>{n}</span><b>{title}</b><span></span>" + (f"<p>{e(text)}</p>" if text else "") + (f"<p>{status}</p>" if status else "") + "</li>"
+    if x["pages"]:
+        out += "<h2>Pages AI reads</h2><p class=sub>And how many of the newest answers cite each one.</p><ol>" + "".join(li(f"{p['answers']}x", a(p["url"], p.get("title") or page_key(p["url"])), "", names_on(p)) for p in x["pages"]) + "</ol>"
+    if x["plan"]:
+        out += "<h2>Pages to publish, in this order</h2><ol>" + "".join(
+            li(i, e(p["question"]), ready(p["file"]), f"AI picks {p['picked']}" if p.get("picked") else p.get("why", "")) for i, p in enumerate(x["plan"], 1)) + "</ol>"
+    if x["pitches"]:
+        out += "<h2>Pitches to send</h2><ol>" + "".join(li(i, a(p.get("url"), p["to"]), ready(p["file"]) if p["file"] else "", p.get("why", "")) for i, p in enumerate(x["pitches"], 1)) + "</ol>"
+    return out
+
+
+def to_html(data, points, top, files, history, ans=None, x=None):
     e = lambda s: html.escape(str(s), quote=True)
     score = sum(p["status"] == "pass" for p in points.values())
     word = {"pass": "Pass", "fix": "Fix", "check": "Check"}
@@ -877,7 +1177,7 @@ def to_html(data, points, top, files, history):
     return (f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             f"<title>{e(data['site'])}: {score} of 7</title><style>{CSS}</style><main><div class=site>{e(data['site'])}</div>"
             f"<h1>{score} of 7</h1>" + (f"<p class=past>{open_points(points)}</p>" if open_points(points) else "") + past + (f"<h2>Fix these first</h2><ol>{first}</ol>" if first else "") +
-            f"<h2>Can AI agents find you and buy?</h2><ol>{rows}</ol>" + (f"<h2>Your fixes, already written</h2><ul class=files>{fx}</ul>" if fx else "") +
+            f"<h2>Can AI agents find you and buy?</h2><ol>{rows}</ol>" + (extras_html(ans, x, e) if x else "") + (f"<h2>Your fixes, already written</h2><ul class=files>{fx}</ul>" if fx else "") +
             f"<footer>Checked on {e(data['date'])}. This shows what an agent can read and do on your site. Nobody can promise you a ranking or a sale. "
             "Made with agentic-seo, free and open source by <a href='https://tryforward.ai'>Forward</a>.</footer></main></html>")
 
@@ -904,21 +1204,40 @@ def make_report(folder):
         findings = load(os.path.join(folder, "findings.json"), {})
     except ValueError as e:
         sys.exit(f"findings.json is not valid JSON: {e}")
-    points, problems = merge(data, findings)
+    ans = read_answers(folder)
+    x = extras(folder, findings, ans)
+    points, problems = merge(data, findings, from_answers(ans, x))
+    problems += (ans["notes"] if ans else []) + x["notes"]
     top = fix_first(points, findings)
     fixdir = os.path.join(folder, "fixes")
-    files = sorted(f for f in os.listdir(fixdir) if not f.startswith(".")) if os.path.isdir(fixdir) else []
+    files = sorted(os.path.relpath(os.path.join(base, f), fixdir).replace(os.sep, "/") for base, _, names in os.walk(fixdir) for f in names if not f.startswith("."))
     hpath = os.path.join(folder, "history.json")
     history = [h for h in load(hpath, []) if h.get("date") != data["date"]]
     history.append({"date": data["date"], "score": sum(p["status"] == "pass" for p in points.values()),
                     "points": {str(n): p["status"] for n, p in points.items()}})
     write(hpath, json.dumps(history, indent=2))
-    write(os.path.join(folder, "report.md"), to_markdown(data, points, top, files, history))
-    write(os.path.join(folder, "report.html"), to_html(data, points, top, files, history))
-    print(scoreboard(data["site"], points, top))
+    write(os.path.join(folder, "report.md"), to_markdown(data, points, top, files, history, ans, x))
+    write(os.path.join(folder, "report.html"), to_html(data, points, top, files, history, ans, x))
+    if ans:
+        tracker_csv(ans, os.path.join(folder, "tracker.csv"))
+    print("\n".join([scoreboard(data["site"], points, top)] + (picks_text(ans) if ans else []) + extras_text(x)))
     for p in problems:
         print("note: " + p, file=sys.stderr)
     print(f"\nReport: {os.path.join(folder, 'report.html')}")
+
+
+def show_answers(folder):
+    ans = read_answers(folder)
+    if not ans:
+        sys.exit(f"No answers in {folder}/answers/ yet. Save them as answers/2026-01-31/chatgpt/q1-1.md.")
+    tracker_csv(ans, os.path.join(folder, "tracker.csv"))
+    lines = picks_text(ans)[1:] + ["", "FIRST PICK, BY QUESTION"]
+    for i, q in enumerate(ans["questions"], 1):
+        lines += [f"{i}  {q}", f"   {first_pick(ans, i) or 'not asked yet'}"]
+    lines += ["", "PAGES TO OPEN, most read first"] + [f"{n}x  https://{p}" for p, n in pages_read(ans)[:12]]
+    print("\n".join(lines))
+    for n in ans["notes"]:
+        print("note: " + n, file=sys.stderr)
 
 
 def main(argv=None):
@@ -930,9 +1249,14 @@ def main(argv=None):
     a.add_argument("--name", help="name to show in the report, for a local or staging copy")
     a.add_argument("--no-bot-check", action="store_true", help="skip the four requests that use AI crawler names")
     a.add_argument("--out", default="agentic-seo")
+    q = sub.add_parser("answers", help="count who the saved AI answers pick and which pages they read")
+    q.add_argument("--out", default="agentic-seo")
     r = sub.add_parser("report", help="write report.html and report.md")
     r.add_argument("--out", default="agentic-seo")
     args = ap.parse_args(argv)
+    if args.cmd == "answers":
+        show_answers(args.out)
+        return 0
     if args.cmd == "report":
         make_report(args.out)
         return 0

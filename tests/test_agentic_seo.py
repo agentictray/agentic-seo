@@ -3,6 +3,7 @@ import http.server
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -194,6 +195,86 @@ class RealStores(unittest.TestCase):
     def test_hidden_fields_need_no_label(self):
         p = seo.Page("https://x.com/cart", '<select name="helper" style="display: none !important;"></select><input name="q" hidden>')
         self.assertEqual(p.unlabelled(), [])
+
+
+class Answers(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        self.put("questions.json", json.dumps({"brand": "Northbeam", "also_called": ["Arc Lamp"], "questions": ["Best lamp?", "Lamp for calls?", "Cheap lamp?"]}))
+
+    def put(self, name, text):
+        seo.write(os.path.join(self.dir, name), text)
+
+    def answer(self, where, picks, body):
+        self.put(f"answers/{where}.md", f"picks: {picks}\n\n{body}")
+
+    def test_only_picks_that_are_in_the_answer_count(self):
+        self.answer("2026-12-24/claude/q1-1", "BenQ; Dyson", "Get the BenQ. https://www.a.com/best?x=1 and https://amp.a.com/best/.")
+        self.answer("2026-12-24/claude/q1-2", "Arc Lamp", "Get the Arc Lamp.")
+        self.answer("2026-12-24/claude/q1-3", "none", "Skip Northbeam.")
+        ans = seo.read_answers(self.dir)
+        month = seo.tracker(ans)[0]["months"][0]
+        self.assertEqual((dict(month["picks"]), month["named"], month["answers"]), ({"BenQ": 1, "Northbeam": 1}, 2, 3))
+        self.assertIn('"Dyson" is not in the answer', ans["notes"][0])
+        self.assertEqual(seo.pages_read(ans), [("a.com/best", 1)])
+
+    def test_part_of_a_word_is_not_a_name(self):
+        self.assertFalse(seo.says("The archive lamps", ["Arc", "Lamp"]))
+        self.assertTrue(seo.says("the arc lamp.", ["Arc Lamp"]))
+
+    def test_badly_saved_answers_are_reported(self):
+        self.answer("2026-12-24/claude/q9-1", "BenQ", "BenQ")
+        self.put("answers/2026-12-24/claude/q1-1.md", "Get the BenQ.")
+        self.put("answers/2026-12-24/q1-1.md", "picks: BenQ\nBenQ")
+        self.assertIsNone(seo.read_answers(self.dir))
+        self.answer("2026-12-24/claude/q1-2", "BenQ", "BenQ")
+        self.assertEqual(len(seo.read_answers(self.dir)["notes"]), 3)
+
+    def test_months_compare_only_the_questions_asked_in_both(self):
+        for run in (1, 2):
+            self.answer(f"2026-12-24/claude/q1-{run}", "BenQ", "BenQ")
+            self.answer(f"2027-01-24/claude/q1-{run}", "BenQ; Northbeam", "BenQ or Northbeam")
+            self.answer(f"2027-01-24/claude/q2-{run}", "Northbeam", "Northbeam")
+        t = seo.tracker(seo.read_answers(self.dir))[0]
+        self.assertEqual(seo.tracker_table(t, "Northbeam"), (["", "24 Dec", "24 Jan"], [["BenQ", "2 of 2", "2 of 2"], ["You", "0 of 2", "2 of 2"]]))
+        self.assertEqual(t["shared"], [1])
+
+    def test_next_month(self):
+        self.assertEqual([seo.next_month(d) for d in ("2026-12-24", "2027-01-31", "2026-11-05")], ["2027-01-24", "2027-02-28", "2026-12-05"])
+
+    def test_answers_can_fail_step_7_but_never_pass_it(self):
+        self.answer("2026-12-24/claude/q1-1", "BenQ", "BenQ")
+        ans = seo.read_answers(self.dir)
+        settled = seo.from_answers(ans, seo.extras(self.dir, {}, ans))
+        self.assertEqual(seo.merge({}, {}, settled)[0][7]["why"], "Claude named you in 0 of 1 answers.")
+        self.answer("2026-12-24/claude/q1-1", "Northbeam", "Northbeam")
+        ans = seo.read_answers(self.dir)
+        self.assertEqual(seo.from_answers(ans, seo.extras(self.dir, {}, ans)), {})
+
+    def test_no_file_no_ready_and_no_pick_no_rival(self):
+        self.answer("2026-12-24/claude/q1-1", "BenQ", "BenQ")
+        self.put("fixes/pages/1.md", "x")
+        x = seo.extras(self.dir, {"rival": {"name": "Sony", "rows": [{"what": "Price"}]}, "plan": [{"question": 1, "file": "pages/1.md"}, {"question": 2, "file": "pages/2.md"}, {"question": 7}],
+                                  "pitches": [{"to": "A list", "file": "pitches/1.md"}]}, seo.read_answers(self.dir))
+        self.assertEqual((x["rival"], [p["file"] for p in x["plan"]], x["pitches"][0]["file"]), ({}, ["pages/1.md", ""], ""))
+        self.assertEqual(x["plan"][0]["picked"], "BenQ first, 1 of 1")
+        self.assertEqual(len(x["notes"]), 4)
+
+
+class DemoStore(unittest.TestCase):
+    def test_the_published_output_is_what_the_script_prints(self):
+        demo = os.path.join(HERE, "..", "examples", "demo-store")
+        for run, score in (("before", "0 of 7"), ("after", "5 of 7")):
+            with tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, run)
+                shutil.copytree(os.path.join(demo, run), out)
+                got = subprocess.run([sys.executable, SCRIPT, "report", "--out", out], capture_output=True, text=True, check=True)
+                with open(os.path.join(demo, run, "output.txt"), encoding="utf-8") as f:
+                    self.assertEqual(got.stdout.split("\nReport:")[0], f.read().split("\nReport:")[0])
+                self.assertIn(score, got.stdout)
+                self.assertEqual(got.stderr, "")
 
 
 class Report(unittest.TestCase):

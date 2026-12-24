@@ -1,8 +1,8 @@
 {
-  "tool": "agentic-seo 1.0.0",
+  "tool": "agentic-seo 1.1.0",
   "site": "northbeam.example (demo store)",
   "url": "https://northbeam.example",
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "pages": [
     {
       "kind": "home",

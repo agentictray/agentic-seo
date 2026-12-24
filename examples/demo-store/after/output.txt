@@ -1,11 +1,16 @@
-AGENTIC-SEO   northbeam.example (demo store)   4 of 7 (3 to check)
+AGENTIC-SEO   northbeam.example (demo store)   5 of 7
 
 1  Stop blocking them                PASS
-2  Answer the exact question         CHECK
+2  Answer the exact question         PASS
 3  Show you're safe to buy from      PASS
-4  Get on the "best X" lists         CHECK
+4  Get on the "best X" lists         FIX
 5  Put returns next to the price     PASS
 6  Let agents check out as a guest   PASS
-7  Send an agent to buy from you     CHECK
+7  Send an agent to buy from you     FIX
+
+FIX FIRST
+1  Send the 3 pitches
+2  Ask your buyers for reviews
+3  Ask AI the same 5 questions on 24 January
 
 Report: examples/demo-store/after/report.html

@@ -1,16 +1,88 @@
-AGENTIC-SEO   northbeam.example (demo store)   0 of 7 (3 to check)
+AGENTIC-SEO   northbeam.example (demo store)   0 of 7
 
 1  Stop blocking them                FIX
-2  Answer the exact question         CHECK
+2  Answer the exact question         FIX
 3  Show you're safe to buy from      FIX
-4  Get on the "best X" lists         CHECK
+4  Get on the "best X" lists         FIX
 5  Put returns next to the price     FIX
 6  Let agents check out as a guest   FIX
-7  Send an agent to buy from you     CHECK
+7  Send an agent to buy from you     FIX
 
 FIX FIRST
-1. Unblock ChatGPT, Claude and Perplexity in robots.txt
-2. Put your price, stock and returns in the page text
-3. Label the 2 checkout boxes
+1  Unblock ChatGPT, Claude and Perplexity in
+   robots.txt
+2  Put your price, stock and returns in the
+   page text
+3  Label the 2 checkout boxes
+
+WHO CLAUDE PICKS
+                24 Dec
+BenQ            6 of 15
+Lume Cube       5 of 15
+Xiaomi          5 of 15
+Quntis          4 of 15
+Govee           3 of 15
+You             0 of 15
+Ask again on 24 Jan.
+
+WHY AI PICKS LUME CUBE
+            Lume Cube        You
+Tested by   Tom's Guide,     Nobody
+            July 2026
+On a list   "Best for Video  None
+            Calls"
+Reviews     530, 4.8 of 5    None
+Price       $149.99 in the   Hidden in a
+            text             script
+Video calls Its own section  Not a word
+
+Your opening: Their product page has no CRI,
+no color range and no return window. Put yours
+next to the price.
+
+PAGES AI READS, in how many answers
+5x  Tom's Guide, best desk lamp
+    Names BenQ, not you
+5x  Tom's Guide, Edge Light 2.0 review
+    Names Lume Cube, not you
+2x  Rigworthy, best desk lamps
+    Names UPLIFT, BenQ, Lume Cube, not you
+2x  Digital Camera World, Zoom lights
+    Names Lume Cube, Godox, Razer, not you
+2x  Popular Science, best desk lamps
+    Names Eppiebasic, BenQ, Dyson, not you
+
+PAGES TO PUBLISH
+1  I look dark and yellow on video calls. How
+   do I fix my lighting?
+   AI picks nobody yet
+   Ready: pages/1-dark-on-video-calls.md
+2  Which desk lamp makes me look good on video
+   calls?
+   AI picks Lume Cube first, 3 of 3
+   Ready: pages/2-lamp-for-video-calls.md
+3  What's a good dimmable desk lamp under
+   $150?
+   AI picks BenQ first, 2 of 3
+   Ready: pages/3-dimmable-lamp-under-150.md
+4  What are the best alternatives to the BenQ
+   ScreenBar?
+   AI picks Xiaomi first, 3 of 3
+   Ready: pages/4-screenbar-alternatives.md
+5  How do I stop glare on my glasses on video
+   calls?
+   Comes up in 6 of the 15 answers
+   Next
+
+PITCHES TO SEND
+1  Rigworthy, best desk lamps
+   1 pick for video calls: your rival
+   Ready: pitches/1-rigworthy.md
+2  Digital Camera World, Zoom lights
+   9 lights, no desk lamp
+   Ready: pitches/2-digital-camera-world.md
+3  Popular Science, best desk lamps
+   7 lamps, none for video calls
+   Ready: pitches/3-popular-science.md
 
 Report: examples/demo-store/before/report.html

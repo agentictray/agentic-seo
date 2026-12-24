@@ -1,13 +1,13 @@
 ---
 name: agentic-seo
-description: Checks if AI agents (ChatGPT, Claude, Perplexity, Gemini, shopping agents) can find a website, pick it and buy from it. Scores it out of 7 and writes the fixes. Use when someone says "run agentic-seo", wants an AEO, GEO or AI search check, asks why ChatGPT doesn't recommend them or if their site blocks AI, or wants a store, SaaS or service site ready for AI shoppers.
+description: Gets a business found, picked and bought from by AI agents (ChatGPT, Claude, Perplexity, Gemini, shopping agents). Scores a site out of 7, shows which rival AI picks and why, and writes the fixes, the pages to publish and the pitches to send. Use when someone says "run agentic-seo", wants an AEO, GEO or AI search check, asks why ChatGPT recommends a competitor or if their site blocks AI, wants to track AI mentions, or wants a store, SaaS or service ready for AI shoppers.
 license: MIT
 compatibility: Needs Python 3.9+ and network access to the site. Web search is needed for steps 2, 4 and 7. No API keys.
 ---
 
 # agentic-seo
 
-Score a website on 7 steps, then write the fixes.
+Score a website on 7 steps, find out who AI picks instead and why, then write the fixes, the pages and the pitches.
 
 | # | Step | Pass when |
 |---|---|---|
@@ -19,7 +19,7 @@ Score a website on 7 steps, then write the fixes.
 | 6 | Let agents check out as a guest | An agent can reach the payment step with no call, invite, captcha or forced login. For software, a sign-up it can finish alone counts |
 | 7 | Send an agent to buy from you | The business is named in at least half of the test runs, and nothing blocks the purchase |
 
-If they ask only one thing ("is my site blocking ChatGPT?"), do that step and answer it. Skip the rest.
+If they ask only one thing ("is my site blocking ChatGPT?", "why does AI pick my competitor?"), do that part and answer it. Skip the rest.
 
 ## 1. Read the site
 
@@ -38,21 +38,32 @@ It writes `agentic-seo/audit.json` and drafts in `agentic-seo/fixes/`. It settle
 - A refused bot name is a simulation. Say it needs confirming in the firewall log.
 - `nice_to_have` never fails a site. Mention one only if it matters here.
 
-## 2. Finish the other steps
+## 2. Ask AI, and see who it picks
 
-Read [references/how-to-check.md](references/how-to-check.md) for steps 2, 3, 4 and 7.
+Read [references/how-to-check.md](references/how-to-check.md) first.
 
-- Write 5 buyer questions with no brand name. Show them and keep going.
-- **2:** open the page on the site that answers each one.
+1. Write 5 buyer questions with no brand name of theirs. Show them, save them in `agentic-seo/questions.json` and keep going.
+2. Ask each question 3 times, each in a fresh context that knows nothing about the business. Save every answer in `agentic-seo/answers/`.
+3. Count them: `python3 SKILL_DIR/scripts/agentic_seo.py answers`. It prints who AI picks, who wins each question, and the pages it read.
+4. Open the most read pages. Note who is on them.
+5. Open the page of the rival that wins the best question. Write down what it shows that this business doesn't.
+
+Then finish the steps the script left open:
+
+- **2:** open the page on the site that answers each question.
 - **3:** judge `trust_facts` and `vague_claims` from the audit.
-- **4:** search each question. Open the lists and reviews that come up. See who is on them.
-- **7:** ask each question 3 times in fresh contexts. Then walk to the payment step and stop.
+- **4:** count the outside pages that name the business.
+- **7:** walk to the payment step and stop.
 
 Can't do one? Leave it as `check` and say what the person has to do. Don't guess.
 
 ## 3. Write the fixes
 
-Read [references/fixes.md](references/fixes.md). Put each fix in `agentic-seo/fixes/`, only for steps that failed: `robots.txt`, `product-facts.md`, `proof.md`, `pages/` (3 drafts at most), `mentions.md`. Always write `buyer-test.csv`, so the test can be repeated.
+Read [references/fixes.md](references/fixes.md). Put each fix in `agentic-seo/fixes/`, only for steps that failed:
+
+- `robots.txt`, `product-facts.md`, `proof.md`
+- `pages/`: one page for each buyer question they don't answer, ready to publish
+- `pitches/`: one short email for each list that names a rival and not them. The person sends it, never you
 
 Inside the website's own code? Offer to make the changes there, show the diff and wait for a yes. Never deploy.
 
@@ -68,9 +79,23 @@ Write `agentic-seo/findings.json`. It fills in or corrects the script. Every `pa
   },
   "fix_first": [
     {"title": "Unblock ChatGPT in robots.txt", "why": "Line 6 keeps it off every page."}
-  ]
+  ],
+  "rival": {
+    "name": "Lume Cube",
+    "question": "Which desk lamp makes me look good on video calls?",
+    "rows": [{"what": "Reviews", "them": "530, 4.8 of 5", "you": "None", "source": "https://..."}],
+    "opening": "Their page has no return window. Put yours next to the price."
+  },
+  "pages": [{"url": "https://...", "title": "Tom's Guide, best desk lamp", "names": ["BenQ"], "names_you": false}],
+  "plan": [
+    {"question": 4, "file": "pages/1-dark-on-video-calls.md"},
+    {"question": "How do I stop glare on my glasses?", "why": "Comes up in 6 of the 15 answers"}
+  ],
+  "pitches": [{"to": "Rigworthy, best desk lamps", "url": "https://...", "why": "1 pick for video calls: your rival", "file": "pitches/1-rigworthy.md"}]
 }
 ```
+
+In `plan`, a number is a question from `questions.json`. Keep table cells to a few words. Leave out any part you have no evidence for.
 
 Write to one person, in short plain sentences. Use real names (robots.txt, Cloudflare, /pricing). A title is an order.
 
@@ -78,7 +103,7 @@ Write to one person, in short plain sentences. Use real names (robots.txt, Cloud
 python3 SKILL_DIR/scripts/agentic_seo.py report
 ```
 
-Show the scoreboard exactly as printed, then up to 3 fixes with the file, line or page, then the path of `report.html`. Put what stops a sale first: blocked bots, dead-end checkout, price and terms, proof, pages, lists. End with: run it again in a month. If `history.json` has an older score, say what changed.
+Show what it prints, exactly as printed, then the path of `report.html`. Read the notes under it: each one is something it refused to count. Put what stops a sale first: blocked bots, dead-end checkout, price and terms, proof, pages, lists. End with the date to run it again. Next month, ask the same questions: the report then shows both months side by side. Say what changed, and don't take credit for small moves.
 
 ## Rules
 
