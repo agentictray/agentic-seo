@@ -1,5 +1,5 @@
 {
-  "tool": "agentic-seo 1.1.0",
+  "tool": "agentic-seo 1.2.0",
   "site": "northbeam.example (demo store)",
   "url": "https://northbeam.example",
   "date": "2026-12-24",
@@ -8,7 +8,15 @@
       "kind": "home",
       "url": "https://northbeam.example",
       "title": "Northbeam Lamps | Premium desk lamps",
-      "words_without_javascript": 110,
+      "words_without_javascript": 114,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "faq",
+      "url": "https://northbeam.example/faq.html",
+      "title": "FAQ | Northbeam Lamps",
+      "words_without_javascript": 39,
       "structured_data": [],
       "hidden_from_search": []
     },
@@ -27,6 +35,14 @@
       "words_without_javascript": 3,
       "structured_data": [],
       "hidden_from_search": []
+    },
+    {
+      "kind": "returns",
+      "url": "https://northbeam.example/shipping-returns.html",
+      "title": "Shipping and returns | Northbeam Lamps",
+      "words_without_javascript": 25,
+      "structured_data": [],
+      "hidden_from_search": []
     }
   ],
   "points": {
@@ -37,8 +53,7 @@
       ],
       "to_confirm": [],
       "evidence": [
-        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot.",
-        "Your text is there before JavaScript runs (110 words on the home page)."
+        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot."
       ],
       "blocked_bots": [
         "OAI-SearchBot",
@@ -74,11 +89,11 @@
       "status": "check",
       "problems": [],
       "evidence": [
-        "Reasons to trust you: who sells it. 0 lines with a number, 6 vague claims with nothing behind them."
+        "Reasons to trust you: returns or refunds, who sells it. 1 lines with a number, 6 vague claims with nothing behind them."
       ],
       "trust_facts": {
         "warranty or guarantee": null,
-        "returns or refunds": null,
+        "returns or refunds": "You have 14 days to return it.",
         "real reviews": null,
         "who sells it": "We design, assemble and pack every lamp ourselves, then",
         "security or certification": null
@@ -115,7 +130,12 @@
           "word": "seamless"
         }
       ],
-      "sentences_with_numbers": [],
+      "sentences_with_numbers": [
+        {
+          "page": "faq",
+          "text": "You have 14 days to return it."
+        }
+      ],
       "todo": "Read both lists. Fix when the main claims have no proof next to them, or the trust facts that fit this business are missing."
     },
     "4": {
@@ -127,9 +147,9 @@
     "5": {
       "status": "fix",
       "problems": [
-        "No price in the text an agent can read.",
+        "No price in the text of /products/arc-lamp.html. The one an agent can read is $149 on /faq.html.",
         "/products/arc-lamp.html doesn't say if it's in stock.",
-        "/products/arc-lamp.html doesn't show your return policy."
+        "Your return terms are on /faq.html, not next to the price on /products/arc-lamp.html."
       ],
       "to_confirm": [],
       "evidence": [],
@@ -159,9 +179,43 @@
     }
   },
   "notes": [],
+  "disagree": [
+    {
+      "fact": "Returns",
+      "says": [
+        {
+          "value": "14 days",
+          "page": "/faq.html"
+        },
+        {
+          "value": "30 days",
+          "page": "/shipping-returns.html"
+        }
+      ]
+    }
+  ],
+  "headings": {
+    "/": [],
+    "/faq.html": [
+      "Pricing",
+      "Returns",
+      "Care"
+    ],
+    "/products/arc-lamp.html": [],
+    "/cart.html": [],
+    "/shipping-returns.html": []
+  },
   "business_type": "shop",
   "links": {
     "product": [
+      {
+        "url": "https://northbeam.example/products/arc-lamp.html",
+        "text": "Arc Lamp"
+      },
+      {
+        "url": "https://northbeam.example/products/arc-lamp.html",
+        "text": "Arc Lamp"
+      },
       {
         "url": "https://northbeam.example/products/arc-lamp.html",
         "text": "Arc Lamp"
@@ -175,13 +229,31 @@
       {
         "url": "https://northbeam.example/cart.html",
         "text": "Cart"
+      },
+      {
+        "url": "https://northbeam.example/cart.html",
+        "text": "Cart"
+      }
+    ],
+    "faq": [
+      {
+        "url": "https://northbeam.example/faq.html",
+        "text": "FAQ"
+      }
+    ],
+    "returns": [
+      {
+        "url": "https://northbeam.example/shipping-returns.html",
+        "text": "Shipping and returns"
       }
     ]
   },
   "site_pages": {
     "https://northbeam.example/": "Home",
     "https://northbeam.example/products/arc-lamp.html": "Arc Lamp",
-    "https://northbeam.example/cart.html": "Cart"
+    "https://northbeam.example/cart.html": "Cart",
+    "https://northbeam.example/faq.html": "FAQ",
+    "https://northbeam.example/shipping-returns.html": "Shipping and returns"
   },
-  "requests": 8
+  "requests": 10
 }

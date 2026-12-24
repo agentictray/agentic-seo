@@ -1,15 +1,21 @@
-date,assistant,name,picked_in,answers
-2026-12-24,claude,Northbeam,0,15
-2026-12-24,claude,BenQ,6,15
-2026-12-24,claude,Lume Cube,5,15
-2026-12-24,claude,Xiaomi,5,15
-2026-12-24,claude,Quntis,4,15
-2026-12-24,claude,Govee,3,15
-2026-12-24,claude,IKEA,3,15
-2026-12-24,claude,Logitech,2,15
-2026-12-24,claude,Razer,2,15
-2026-12-24,claude,Yeelight,2,15
-2026-12-24,claude,Baseus,1,15
-2026-12-24,claude,Eppiebasic,1,15
-2026-12-24,claude,Honeywell,1,15
-2026-12-24,claude,UPLIFT,1,15
+date,assistant,questions,name,picked_in,answers
+2026-12-24,claude,category,Northbeam,0,15
+2026-12-24,claude,category,BenQ,6,15
+2026-12-24,claude,category,Lume Cube,5,15
+2026-12-24,claude,category,Xiaomi,5,15
+2026-12-24,claude,category,Quntis,4,15
+2026-12-24,claude,category,Govee,3,15
+2026-12-24,claude,category,IKEA,3,15
+2026-12-24,claude,category,Logitech,2,15
+2026-12-24,claude,category,Razer,2,15
+2026-12-24,claude,category,Yeelight,2,15
+2026-12-24,claude,category,Baseus,1,15
+2026-12-24,claude,category,Eppiebasic,1,15
+2026-12-24,claude,category,Honeywell,1,15
+2026-12-24,claude,category,UPLIFT,1,15
+2026-12-24,claude,category,(nobody),3,15
+2026-12-24,claude,own words,Northbeam,0,15
+2026-12-24,claude,own words,Anker,3,15
+2026-12-24,claude,own words,Logitech,3,15
+2026-12-24,claude,own words,Apple,1,15
+2026-12-24,claude,own words,(nobody),12,15

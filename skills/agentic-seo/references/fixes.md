@@ -5,7 +5,7 @@ Every file is a draft for the owner to approve. Mark each gap `ASK THE OWNER: ..
 ## robots.txt
 The script writes a group that lets the blocked search and user crawlers in and keeps the site's private paths private. Merge it into the live file and remove the older group for the same bots.
 
-Training crawlers (GPTBot, ClaudeBot, Google-Extended) are a separate choice. A site can refuse training and still appear in AI answers. Tell the owner, and let them decide.
+Training crawlers (GPTBot, ClaudeBot) are a separate choice. A site can refuse training and still appear in AI answers. Google-Extended is different: it also controls what Gemini may use to answer, so blocking it can keep a site out of Gemini. Tell the owner, and let them decide.
 
 If the firewall is the block, write the steps for their provider instead: allow the verified AI search and user bots, by the provider's verified-bot list and not by name alone, because names can be copied. Check the provider's current documentation first.
 
@@ -38,12 +38,18 @@ Order: questions where AI picks nobody yet, then questions where a rival wins wi
 Each page:
 
 - Title = the buyer's question, word for word.
-- First lines = the answer, with the product and the price in it.
+- First lines = the answer: one sentence, then 2 to 5 more on who it's for, what's included and the limit. 75 to 150 words, with the business's name, the price and one number. Read it alone. If it needs the text around it, rewrite it.
+- The other headings are questions too.
 - A table against the rivals the answers picked. Prices you read today, each with a link. Say what they do better.
 - Who should skip it.
 - The date it was updated.
 
 Then add 1 to 3 next questions to the plan without a file. Take them from what the answers kept raising ("glasses came up in 6 of the 15 answers"), not from your own guess.
+
+Already have a page on the topic? Improve that one. Don't publish a second page that competes with it.
+
+## headings.md
+A table for the pages that sell: page, heading now, new heading, first sentence. The new heading is the question a buyer has at that point. The first sentence answers it on its own. `headings` in the audit lists what's there now. Keep the text under each one.
 
 ## pitches/
 One short email for each list that names a rival and not this business, 3 to 5 at most. Best first: a page AI read often, that names a rival for the same job. The owner sends them. You never do.
@@ -53,6 +59,8 @@ One short email for each list that names a rival and not this business, 3 to 5 a
 - An entry they can paste.
 
 Write a contact only if you saw it on their site. Don't guess an address. Skip a rival's own page, and say so when a list sells its places.
+
+A business that sells to the same buyer and doesn't compete is a good target too.
 
 Then `mentions.md`, only if needed: wrong facts to correct on outside pages, and a short review request for real customers. No reward, no script for what to say.
 

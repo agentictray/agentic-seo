@@ -2,7 +2,7 @@
 
 *Updated 24 December 2026*
 
-Want another light bar? Look at the Xiaomi Monitor Light Bar, listed at [$67](https://www.tomshardware.com/peripherals/a-monitor-light-bar-is-the-most-underrated-upgrade-you-can-make-to-your-setup-but-not-all-of-them-are-born-equal-so-heres-how-to-choose-one-that-fits-you) by Tom's Hardware. Want light on your face for calls too? Get a desk lamp instead. The Arc Lamp is $129.00.
+Want another light bar? Look at the Xiaomi Monitor Light Bar, listed at [$67](https://www.tomshardware.com/peripherals/a-monitor-light-bar-is-the-most-underrated-upgrade-you-can-make-to-your-setup-but-not-all-of-them-are-born-equal-so-heres-how-to-choose-one-that-fits-you) by Tom's Hardware. Want light on your face for calls too? Get a desk lamp instead. The Arc Lamp by Northbeam is $129.00, with 1,000 lumens, 95 CRI, 2700K to 5000K, 30-day returns and a 2-year warranty. A light bar sits on the monitor and lights the desk below it, so it saves space and does little for your face. A lamp takes some desk, and you can turn it toward you.
 
 | | BenQ ScreenBar | Arc Lamp |
 |---|---|---|

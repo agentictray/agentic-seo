@@ -1,11 +1,32 @@
 {
  "brand": "Northbeam",
- "also_called": ["Northbeam Lamps", "Arc Lamp"],
+ "also_called": [
+  "Northbeam Lamps",
+  "Arc Lamp"
+ ],
+ "site": "northbeam.example",
+ "category_words": [
+  "lamp",
+  "light",
+  "lighting",
+  "LED",
+  "bulb",
+  "ScreenBar"
+ ],
+ "rivals": [
+  "Elgato",
+  "Neewer"
+ ],
  "questions": [
   "What's the best desk lamp for a home office?",
   "Which desk lamp makes me look good on video calls?",
   "What's a good dimmable desk lamp under $150?",
   "I look dark and yellow on video calls. How do I fix my lighting?",
-  "What are the best alternatives to the BenQ ScreenBar?"
+  "What are the best alternatives to the BenQ ScreenBar?",
+  "I look washed out and tired on Zoom. What should I change?",
+  "My eyes hurt after a few hours at my computer at night. What helps?",
+  "I have job interviews on camera next week. What should I buy for under $150?",
+  "My home office is a dark corner with no window. How do I make it nicer to work in?",
+  "How do I stop my glasses reflecting my screen on video calls?"
  ]
 }

@@ -11,6 +11,6 @@ AGENTIC-SEO   northbeam.example (demo store)   5 of 7
 FIX FIRST
 1  Send the 3 pitches
 2  Ask your buyers for reviews
-3  Ask AI the same 5 questions on 24 January
+3  Ask AI the same 10 questions on 24 January
 
 Report: examples/demo-store/after/report.html

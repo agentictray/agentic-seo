@@ -2,7 +2,7 @@
 
 *Updated 24 December 2026*
 
-You need more light on your face, and whiter light. Put a dimmable lamp behind your screen, a little above eye level, and set it between 4000K and 5000K. Then turn off the warm bulbs near you.
+You need more light on your face, and whiter light. Put a dimmable lamp behind your screen, a little above eye level, and set it between 4000K and 5000K. Then turn off the warm bulbs near you, because the camera can't get your color right when two kinds of light mix. If you need a lamp for it, the Arc Lamp by Northbeam is made for calls: $129.00, 1,000 lumens, 95 CRI, 2700K to 5000K. Have a window in front of your desk? Face it first. It's free.
 
 ## Do this first, it's free
 

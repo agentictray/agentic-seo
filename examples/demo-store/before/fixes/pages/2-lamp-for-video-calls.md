@@ -2,7 +2,7 @@
 
 *Updated 24 December 2026*
 
-Pick a lamp that dims, reaches 4000K to 5000K and has a CRI of 90 or more. The Arc Lamp does it for $129.00. The Lume Cube Edge Light 2.0 does it for $149.99 and goes cooler, up to 7500K.
+Pick a lamp that dims, reaches 4000K to 5000K and has a CRI of 90 or more. The Arc Lamp by Northbeam does it for $129.00: 1,000 lumens, 95 CRI, 2700K to 5000K, with 30-day returns and a 2-year warranty. The Lume Cube Edge Light 2.0 does it for $149.99, goes cooler, up to 7500K, and has charging ports. For either one, where you put it matters as much as which one you buy: behind the screen, a little above eye level, never behind you.
 
 | | Arc Lamp | Lume Cube Edge Light 2.0 |
 |---|---|---|

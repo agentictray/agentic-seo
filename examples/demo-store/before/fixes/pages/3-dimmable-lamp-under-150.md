@@ -2,7 +2,7 @@
 
 *Updated 24 December 2026*
 
-For calls and screen work, the Arc Lamp: $129.00, dimmable, 1,000 lumens, 95 CRI, 2700K to 5000K. Free US shipping, 30-day returns, 2-year warranty. For a small budget, look at the Xiaomi below.
+For calls and screen work, the Arc Lamp by Northbeam: $129.00, dimmable, 1,000 lumens, 95 CRI, 2700K to 5000K. It ships free in the US, fits desks up to 60 inches and comes with 30-day returns and a 2-year warranty. The CRI is the number to check at this price, because it decides if skin and paper look natural. On a small budget, the Xiaomi Mi Smart LED Desk Lamp 1S is about $50. For desk work with no calls, the UPLIFT E7 is about $89.
 
 | Lamp | Price | Good for |
 |---|---|---|

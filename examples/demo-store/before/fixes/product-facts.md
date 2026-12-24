@@ -6,4 +6,4 @@
 - 30-day returns, 2-year warranty.
 - Best for desks up to 60 inches.
 
-The price was only in a script. The rest came from the owner.
+The price was only in a script. The rest came from the owner. Change the FAQ too: it still says $149 and 14 days.

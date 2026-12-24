@@ -1,5 +1,5 @@
 {
-  "tool": "agentic-seo 1.1.0",
+  "tool": "agentic-seo 1.2.0",
   "site": "northbeam.example (demo store)",
   "url": "https://northbeam.example",
   "date": "2026-12-24",
@@ -8,7 +8,15 @@
       "kind": "home",
       "url": "https://northbeam.example",
       "title": "Northbeam Lamps | Premium desk lamps",
-      "words_without_javascript": 164,
+      "words_without_javascript": 180,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "faq",
+      "url": "https://northbeam.example/faq.html",
+      "title": "FAQ | Northbeam Lamps",
+      "words_without_javascript": 56,
       "structured_data": [],
       "hidden_from_search": []
     },
@@ -27,6 +35,14 @@
       "words_without_javascript": 5,
       "structured_data": [],
       "hidden_from_search": []
+    },
+    {
+      "kind": "returns",
+      "url": "https://northbeam.example/shipping-returns.html",
+      "title": "Shipping and returns | Northbeam Lamps",
+      "words_without_javascript": 25,
+      "structured_data": [],
+      "hidden_from_search": []
     }
   ],
   "points": {
@@ -36,8 +52,7 @@
       "to_confirm": [],
       "evidence": [
         "Your robots.txt lets in all 8 AI bots we check.",
-        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot.",
-        "Your text is there before JavaScript runs (164 words on the home page)."
+        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot."
       ],
       "blocked_bots": [],
       "probes": {
@@ -69,11 +84,11 @@
       "status": "check",
       "problems": [],
       "evidence": [
-        "Reasons to trust you: warranty or guarantee, returns or refunds, who sells it. 6 lines with a number, 1 vague claims with nothing behind them."
+        "Reasons to trust you: warranty or guarantee, returns or refunds, who sells it. 7 lines with a number, 1 vague claims with nothing behind them."
       ],
       "trust_facts": {
         "warranty or guarantee": "30-day returns, 2-year warranty. Best for desks up to 60 inches.",
-        "returns or refunds": "30-day returns, 2-year warranty. Best for desks up to 60 inches.",
+        "returns or refunds": "You have 30 days to return it.",
         "real reviews": null,
         "who sells it": "We design, assemble and pack every lamp ourselves, then",
         "security or certification": null
@@ -93,6 +108,10 @@
         {
           "page": "home",
           "text": "We tested the hinge for 20,000 folds."
+        },
+        {
+          "page": "faq",
+          "text": "You have 30 days to return it."
         },
         {
           "page": "product",
@@ -151,9 +170,31 @@
     }
   },
   "notes": [],
+  "disagree": [],
+  "headings": {
+    "/": [
+      "Questions people ask us"
+    ],
+    "/faq.html": [
+      "How much is the Arc Lamp?",
+      "Can I return the Arc Lamp?",
+      "How do I clean the Arc Lamp?"
+    ],
+    "/products/arc-lamp.html": [],
+    "/cart.html": [],
+    "/shipping-returns.html": []
+  },
   "business_type": "shop",
   "links": {
     "product": [
+      {
+        "url": "https://northbeam.example/products/arc-lamp.html",
+        "text": "Arc Lamp"
+      },
+      {
+        "url": "https://northbeam.example/products/arc-lamp.html",
+        "text": "Arc Lamp"
+      },
       {
         "url": "https://northbeam.example/products/arc-lamp.html",
         "text": "Arc Lamp"
@@ -167,6 +208,22 @@
       {
         "url": "https://northbeam.example/cart.html",
         "text": "Cart"
+      },
+      {
+        "url": "https://northbeam.example/cart.html",
+        "text": "Cart"
+      }
+    ],
+    "faq": [
+      {
+        "url": "https://northbeam.example/faq.html",
+        "text": "FAQ"
+      }
+    ],
+    "returns": [
+      {
+        "url": "https://northbeam.example/shipping-returns.html",
+        "text": "Shipping and returns"
       }
     ]
   },
@@ -177,7 +234,10 @@
     "https://northbeam.example/guides/dark-on-video-calls.html": "I look dark and yellow on video calls. How do I fix my lighting?",
     "https://northbeam.example/guides/lamp-for-video-calls.html": "Which desk lamp makes me look good on video calls?",
     "https://northbeam.example/guides/dimmable-lamp-under-150.html": "What's a good dimmable desk lamp under $150?",
-    "https://northbeam.example/guides/screenbar-alternatives.html": "What are the best alternatives to the BenQ ScreenBar?"
+    "https://northbeam.example/guides/screenbar-alternatives.html": "What are the best alternatives to the BenQ ScreenBar?",
+    "https://northbeam.example/guides/glasses-glare-on-calls.html": "How do I stop my glasses reflecting my screen on video calls?",
+    "https://northbeam.example/faq.html": "FAQ",
+    "https://northbeam.example/shipping-returns.html": "Shipping and returns"
   },
-  "requests": 8
+  "requests": 10
 }

@@ -22,8 +22,49 @@ Lume Cube       5 of 15
 Xiaomi          5 of 15
 Quntis          4 of 15
 Govee           3 of 15
+Nobody          3 of 15
+You             0 of 15
+
+WHO CLAUDE PICKS WHEN BUYERS DON'T SAY "LAMP"
+                24 Dec
+Anker           3 of 15
+Logitech        3 of 15
+Apple           1 of 15
+Nobody          12 of 15
 You             0 of 15
 Ask again on 24 Jan.
+
+WHY YOU LOSE, out of 30 answers
+15  Names nobody
+    Open ground. Publish the answer first
+15  Names rivals, not you
+    Get on the pages it read
+
+NAMES AI TYPED BY ITSELF
+In its own searches. No buyer said them.
+Logitech        3 of 15
+Lume Cube       2 of 15
+Apple           2 of 15
+Anker           2 of 15
+Elgato          1 of 15
+You             0 of 15
+
+WHAT ELSE IT SEARCHED FOR
+How to                11 of 15
+This year             8 of 15
+Reviews and tests     5 of 15
+Best of lists         4 of 15
+
+YOUR PAGES DISAGREE
+Returns
+   14 days       /faq.html
+   30 days       /shipping-returns.html
+   Use: 30-day returns. We pay the postage.
+Price
+   $149          /faq.html
+   $129          /products/arc-lamp.html, in
+                 a script
+   Use: The Arc Lamp costs $129.00.
 
 WHY AI PICKS LUME CUBE
             Lume Cube        You
@@ -35,6 +76,10 @@ Reviews     530, 4.8 of 5    None
 Price       $149.99 in the   Hidden in a
             text             script
 Video calls Its own section  Not a word
+
+WHAT AI SAYS AGAINST LUME CUBE
+3x  No remote
+3x  The clamp is hard to move
 
 Your opening: Their product page has no CRI,
 no color range and no return window. Put yours
@@ -69,9 +114,17 @@ PAGES TO PUBLISH
    ScreenBar?
    AI picks Xiaomi first, 3 of 3
    Ready: pages/4-screenbar-alternatives.md
-5  How do I stop glare on my glasses on video
-   calls?
-   Comes up in 6 of the 15 answers
+5  How do I stop my glasses reflecting my
+   screen on video calls?
+   AI picks nobody yet
+   Ready: pages/5-glasses-glare-on-calls.md
+6  My home office is a dark corner with no
+   window. How do I make it nicer to work in?
+   AI picks nobody yet
+   Next
+7  I look washed out and tired on Zoom. What
+   should I change?
+   AI picks nobody yet
    Next
 
 PITCHES TO SEND

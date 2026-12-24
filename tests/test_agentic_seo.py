@@ -262,6 +262,59 @@ class Answers(unittest.TestCase):
         self.assertEqual(x["plan"][0]["picked"], "BenQ first, 1 of 1")
         self.assertEqual(len(x["notes"]), 4)
 
+    def test_own_words_are_scored_apart(self):
+        self.put("questions.json", json.dumps({"brand": "Northbeam", "category_words": ["lamp"], "questions": ["Best lamps?", "I look dark on calls"]}))
+        self.answer("2026-12-24/claude/q1-1", "BenQ", "BenQ")
+        self.answer("2026-12-24/claude/q2-1", "none", "Face a window.")
+        ans = seo.read_answers(self.dir)
+        self.assertEqual([(t["own_words"], t["shared"], t["months"][0]["nobody"]) for t in seo.tracker(ans)], [(False, [1], 0), (True, [2], 1)])
+        self.assertEqual(seo.from_answers(ans, seo.extras(self.dir, {}, ans))[7], "Claude named you in 0 of 1 answers.")
+
+    def test_every_way_to_lose(self):
+        self.put("questions.json", json.dumps({"brand": "Northbeam", "site": "https://www.northbeam.example/", "questions": ["Best lamp?"]}))
+        cases = {"picked": ("Northbeam", "Northbeam"), "passed over": ("BenQ", "BenQ, not Northbeam"), "rivals": ("BenQ", "BenQ"), "nobody": ("none", "A window"),
+                 "source only": ("BenQ", "BenQ https://northbeam.example/faq"), "wrong": ("BenQ", "wrong: price\n\nBenQ. Northbeam costs $5.")}
+        for i, (picks, body) in enumerate(cases.values(), 1):
+            self.answer(f"2026-12-24/claude/q1-{i}", picks, body)
+        ans = seo.read_answers(self.dir)
+        self.assertEqual([seo.loss(r, ans) for r in ans["rows"]], list(cases))
+
+    def test_searches_are_not_the_answer(self):
+        body = "Get a BenQ.\n\nSearches:\n1. best lamp Sony vs BenQ\n2. lamp price\n\nPages used:\n- https://a.com/x"
+        self.answer("2026-12-24/claude/q1-1", "BenQ; Sony", body)
+        self.answer("2026-12-24/claude/q1-2", "Sony", "Get a Sony.")
+        ans = seo.read_answers(self.dir)
+        self.assertEqual(ans["rows"][0]["picks"], ["BenQ"])
+        self.assertEqual((ans["rows"][0]["searches"], ans["rows"][0]["pages"]), (["best lamp Sony vs BenQ", "lamp price"], ["a.com/x"]))
+        self.assertEqual(seo.added_names(ans), (1, [("BenQ", 1), ("Sony", 1)]))
+
+
+class Facts(unittest.TestCase):
+    def page(self, url, text):
+        return seo.Page("https://x.com" + url, f"<p>{text}</p>")
+
+    def test_two_return_windows(self):
+        got = seo.disagreements({"a": self.page("/faq", "You have 14 days to return it."), "b": self.page("/ship", "30-day returns.")})
+        self.assertEqual(got, [{"fact": "Returns", "says": [{"value": "14 days", "page": "/faq"}, {"value": "30 days", "page": "/ship"}]}])
+
+    def test_a_policy_with_two_windows_is_not_a_conflict(self):
+        self.assertEqual(seo.disagreements({"a": self.page("/p", "30-day returns."), "b": self.page("/r", "Sale items: 14-day returns. The rest: 30-day returns.")}), [])
+
+    def test_a_short_plain_page_is_not_empty(self):
+        self.assertFalse(self.page("/ship", "Two lines.").scripted)
+        self.assertTrue(seo.Page("https://x.com", "<div id=app></div><script src=a.js></script>").scripted)
+
+    def test_log_shows_only_visits_for_a_person(self):
+        lines = ['1.1.1.1 - - [24/Dec/2026] "GET /pricing?x=1 HTTP/1.1" 200 10 "-" "Mozilla/5.0; ChatGPT-User/1.0"',
+                 '1.1.1.1 - - [24/Dec/2026] "GET /old HTTP/1.1" 404 10 "-" "Claude-User/1.0"',
+                 '1.1.1.1 - - [24/Dec/2026] "GET /pricing HTTP/1.1" 200 10 "-" "GPTBot/1.2"']
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "access.log")
+            seo.write(path, "\n".join(lines))
+            out = subprocess.run([sys.executable, SCRIPT, "log", path], capture_output=True, text=True, check=True).stdout
+        self.assertIn("1  /pricing", out)
+        self.assertIn("DEAD PAGES THEY HIT, redirect these\n    1  /old", out)
+
 
 class DemoStore(unittest.TestCase):
     def test_the_published_output_is_what_the_script_prints(self):

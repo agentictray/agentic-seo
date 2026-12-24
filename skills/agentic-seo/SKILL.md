@@ -12,7 +12,7 @@ Score a website on 7 steps, find out who AI picks instead and why, then write th
 | # | Step | Pass when |
 |---|---|---|
 | 1 | Stop blocking them | AI search bots get the page, and its text is there before JavaScript runs |
-| 2 | Answer the exact question | At least 4 of 5 buyer questions have a page that answers them in its first lines |
+| 2 | Answer the exact question | At least 4 of the first 5 buyer questions have a page that answers them in its first lines |
 | 3 | Show you're safe to buy from | At least 2 trust facts that fit the business (warranty, who sells it, real reviews or customers), and proof next to most main claims |
 | 4 | Get on the "best X" lists | The business is on at least 2 of the outside pages found for the buyer questions, with the facts right |
 | 5 | Put returns next to the price | Price, what's included, who it's best for and terms are visible text. Shop: stock and returns. Software: limits and how to cancel |
@@ -40,18 +40,18 @@ It writes `agentic-seo/audit.json` and drafts in `agentic-seo/fixes/`. It settle
 
 ## 2. Ask AI, and see who it picks
 
-Read [references/how-to-check.md](references/how-to-check.md) first.
+Read [references/ask-ai.md](references/ask-ai.md).
 
-1. Write 5 buyer questions with no brand name of theirs. Show them, save them in `agentic-seo/questions.json` and keep going.
-2. Ask each question 3 times, each in a fresh context that knows nothing about the business. Save every answer in `agentic-seo/answers/`.
-3. Count them: `python3 SKILL_DIR/scripts/agentic_seo.py answers`. It prints who AI picks, who wins each question, and the pages it read.
+1. Write 10 buyer questions: 5 in the words of the category, 5 in the buyer's own words. Save them in `agentic-seo/questions.json`, show them and keep going.
+2. Ask each one 3 times, each in a fresh context that knows nothing about the business. Save every answer in `agentic-seo/answers/`. They want a quick look? Ask the first 5 once.
+3. Count: `python3 SKILL_DIR/scripts/agentic_seo.py answers`. It prints who AI picks, why this business loses, the names AI searched for by itself, and the pages it read.
 4. Open the most read pages. Note who is on them.
-5. Open the page of the rival that wins the best question. Write down what it shows that this business doesn't.
+5. Open the page of the rival that wins the best question. Write down what it shows that this business doesn't, and what AI says against it.
 
-Then finish the steps the script left open:
+Then finish the steps the script left open, with [references/how-to-check.md](references/how-to-check.md):
 
 - **2:** open the page on the site that answers each question.
-- **3:** judge `trust_facts` and `vague_claims` from the audit.
+- **3:** judge `trust_facts` and `vague_claims` from the audit. Check `disagree`: the same fact with two numbers on two pages.
 - **4:** count the outside pages that name the business.
 - **7:** walk to the payment step and stop.
 
@@ -61,7 +61,8 @@ Can't do one? Leave it as `check` and say what the person has to do. Don't guess
 
 Read [references/fixes.md](references/fixes.md). Put each fix in `agentic-seo/fixes/`, only for steps that failed:
 
-- `robots.txt`, `product-facts.md`, `proof.md`
+- `robots.txt`, `product-facts.md`, `proof.md`, `wrong-facts.md`
+- `headings.md`: the headings that sell, rewritten as the questions buyers ask
 - `pages/`: one page for each buyer question they don't answer, ready to publish
 - `pitches/`: one short email for each list that names a rival and not them. The person sends it, never you
 
@@ -84,8 +85,10 @@ Write `agentic-seo/findings.json`. It fills in or corrects the script. Every `pa
     "name": "Lume Cube",
     "question": "Which desk lamp makes me look good on video calls?",
     "rows": [{"what": "Reviews", "them": "530, 4.8 of 5", "you": "None", "source": "https://..."}],
+    "against": [{"text": "No remote", "answers": 3}],
     "opening": "Their page has no return window. Put yours next to the price."
   },
+  "facts": [{"fact": "Price", "says": [{"value": "$149", "page": "/faq"}, {"value": "$129", "page": "/arc-lamp"}], "use": "The Arc Lamp costs $129.00."}],
   "pages": [{"url": "https://...", "title": "Tom's Guide, best desk lamp", "names": ["BenQ"], "names_you": false}],
   "plan": [
     {"question": 4, "file": "pages/1-dark-on-video-calls.md"},
@@ -103,7 +106,7 @@ Write to one person, in short plain sentences. Use real names (robots.txt, Cloud
 python3 SKILL_DIR/scripts/agentic_seo.py report
 ```
 
-Show what it prints, exactly as printed, then the path of `report.html`. Read the notes under it: each one is something it refused to count. Put what stops a sale first: blocked bots, dead-end checkout, price and terms, proof, pages, lists. End with the date to run it again. Next month, ask the same questions: the report then shows both months side by side. Say what changed, and don't take credit for small moves.
+Show what it prints, exactly as printed, then the path of `report.html`. Read the notes under it: each one is something it refused to count. Put what stops a sale first: blocked bots, dead-end checkout, wrong or hidden price and terms, proof, pages, lists. Between two that are equal, the one that touches more of the 10 questions goes first. Then offer the free data only they can open: [references/free-data.md](references/free-data.md). End with the date to run it again. Next month, ask the same questions: the report then shows both months side by side. Say what changed, and don't take credit for small moves.
 
 ## Rules
 

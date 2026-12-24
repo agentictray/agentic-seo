@@ -4,7 +4,7 @@
 
 People now ask ChatGPT, Claude and shopping agents what to buy. This free skill shows you who they pick instead of you, and why. Then it writes the fixes, the pages and the emails you need to catch up.
 
-![One run on a demo store: who AI picks, why it picks Lume Cube, the pages to publish, and a pitch to send](assets/one-run.png)
+![One run on a demo store: who AI picks, why it picks Lume Cube, two prices on its own site, the pages to publish, and a pitch to send](assets/one-run.png)
 
 <sub>The store is made up. The run, the AI answers and the rivals are real (Claude with web search, 24 December 2026). [Open the whole run](examples/demo-store).</sub>
 
@@ -26,14 +26,29 @@ For Claude Code, Codex, Cursor and any agent that reads `SKILL.md` files. No API
 
 ## What you get from one run
 
-- **Your score out of 7**, and the 3 things to fix first.
-- **Who AI picks instead of you.** 5 questions your buyers ask, 3 times each, every answer saved.
-- **Why it picks them.** Their page next to yours: reviews, price, returns, who tested them. And the gap they left open for you.
-- **The pages AI reads** before it answers, and who's on each one.
-- **Pages ready to publish**, one for each buyer question you don't answer, in the order to post them.
+**What AI thinks of you**
+- **Who it picks instead of you.** 10 questions your buyers ask, 3 times each, every answer saved.
+- **What happens when buyers don't know your category.** 5 of the 10 use only their own words. In the demo, AI named nobody in 12 of 15. That's open ground.
+- **Why you lose each answer.** Five ways to lose, each with its own fix.
+- **The names AI types by itself.** Look at its own searches: brands no buyer mentioned.
+- **The pages it reads** before it answers, and who's on each one.
+
+**What to do about your rival**
+- **Their page next to yours:** reviews, price, returns, who tested them.
+- **What AI says against them**, and the gap they left open for you.
+
+**What to fix on your site**
+- **Your score out of 7**, and the 3 things to do first.
+- **Your own pages that disagree.** Old prices, two return policies. AI can read either one.
+- **Files to paste:** robots.txt lines, your product as plain facts, claims that need proof, headings rewritten as buyer questions.
+
+**What to publish and send**
+- **Pages ready to publish**, one for each question you don't answer, in the order to post them.
 - **Pitches ready to send** to the lists that name your rival and not you.
-- **Your fixes as files:** robots.txt lines, your product as plain facts, claims that need proof.
-- **A monthly tracker.** Run it again and see both months side by side, you against your rivals.
+
+**What changed**
+- **A monthly tracker.** Run it again and see the months side by side, you against your rivals.
+- **Your server log, read for you:** the pages ChatGPT, Claude and Perplexity open for a person who is asking right now.
 
 It all lands in one folder, with a report you can open in your browser.
 
@@ -44,6 +59,8 @@ It all lands in one folder, with a report you can open in your browser.
 | Everything | `Run agentic-seo on mystore.com` |
 | Beat one rival | `Why does ChatGPT pick acme.com and not me?` |
 | Pages to post | `Write the pages my buyers are asking for` |
+| Old facts | `Find every price and policy on my site that disagrees` |
+| Who AI sends you | `Read access.log and show me the pages AI opens` |
 | Get on the lists | `Find the "best X" lists that skip me and write the pitches` |
 | One quick answer | `Is my site blocking ChatGPT?` |
 | The fixes in your code | `Run agentic-seo on this project and fix what you can` |
@@ -68,6 +85,7 @@ The demo store stops at 5. The last 2 need real reviews and time, and we don't f
 ## Before you run it
 
 - It only reads public pages. It never logs in, sends a form or pays.
+- A full run asks AI 30 short questions in the background, on your own plan. Say "quick run" for 5.
 - It never sends an email. The pitches are drafts, you press send.
 - It changes nothing on your live site. You approve every fix.
 - It never makes up reviews or numbers. If a fact is missing, it asks you.
@@ -93,10 +111,12 @@ mkdir -p ~/.claude/skills && cp -r agentic-seo/skills/agentic-seo ~/.claude/skil
 
 For Codex and Cursor, copy it to `~/.agents/skills/`.
 
-**Just the script.** It checks most of steps 1, 5 and 6. Needs Python 3.9 or newer.
+**Just the script.** It checks most of steps 1, 5 and 6. It also counts saved AI answers and reads your log. Needs Python 3.9 or newer.
 
 ```bash
 python3 skills/agentic-seo/scripts/agentic_seo.py audit mystore.com
+python3 skills/agentic-seo/scripts/agentic_seo.py answers
+python3 skills/agentic-seo/scripts/agentic_seo.py log access.log
 python3 skills/agentic-seo/scripts/agentic_seo.py report
 ```
 

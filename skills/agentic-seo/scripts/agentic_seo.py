@@ -3,9 +3,10 @@
 
   python3 agentic_seo.py audit  mystore.com          read the site, write agentic-seo/audit.json and fixes/
   python3 agentic_seo.py answers                     count who the saved AI answers pick, and which pages they read
+  python3 agentic_seo.py log access.log              show the pages AI opens for a person who is asking right now
   python3 agentic_seo.py report                      merge it all with findings.json, write the report
 
-Standard library only. Reads public pages, sends about a dozen requests with a
+Standard library only. Reads public pages, sends up to 20 requests with a
 pause between them, never logs in, never submits a form, sends no telemetry.
 """
 import argparse
@@ -25,8 +26,8 @@ import urllib.request
 import zlib
 from html.parser import HTMLParser
 
-VERSION = "1.1.0"
-TOOL_UA = "Mozilla/5.0 (compatible; agentic-seo-audit/1.1)"
+VERSION = "1.2.0"
+TOOL_UA = "Mozilla/5.0 (compatible; agentic-seo-audit/1.2)"
 POINTS = {
     1: "Stop blocking them",
     2: "Answer the exact question",
@@ -232,6 +233,7 @@ class Page(HTMLParser):
             pass
         self.text = re.sub(r"[ \t\r\f\v\xa0]+", " ", "".join(self.parts))
         self.words = len(re.findall(r"\w+", self.text))
+        self.scripted = bool(re.search(r"<script(?![^>]*ld\+json)", body, re.I))
         self.ld = {}
         self.ld_errors = 0
         for b in self.ld_raw:
@@ -447,7 +449,13 @@ def audit(site, extra=(), probe=True, pause=0.5, log=lambda s: None):
             time.sleep(pause)
         requests[0] += 1
         log(f"reading {url}" + ("" if ua == TOOL_UA else f" as {ua.split('compatible; ')[-1].split('/')[0]}"))
-        return fetch(url, ua)
+        r = fetch(url, ua)
+        if r["status"] in (403, 429, 503):  # shops that slow down unknown bots often answer the second time
+            time.sleep(8 * pause)
+            requests[0] += 1
+            again = fetch(url, ua)
+            r = again if again["status"] and again["status"] < 400 else r
+        return r
 
     home = get(start)
     root = urllib.parse.urlsplit(home["url"] or start)
@@ -463,7 +471,7 @@ def audit(site, extra=(), probe=True, pause=0.5, log=lambda s: None):
     robots_unknown = rb["status"] is None or rb["status"] >= 500 or rb["status"] in (401, 403, 429)
 
     refused = home["status"] >= 400 or (CHALLENGE.search(home["body"][:20000]) and len(home["body"]) < 60000)
-    pages, links = {}, {}
+    pages, links, seen = {}, {}, set()
     if not refused:
         pages["home"] = Page(home["url"], home["body"])
         links = classify_links(pages["home"], host)
@@ -492,6 +500,18 @@ def audit(site, extra=(), probe=True, pause=0.5, log=lambda s: None):
                     queue.append(("product", pick("product", more["product"])["url"]))
             else:
                 out["notes"].append(f"{u} answered {r['status'] or r['error']}.")
+    extra_pages = {}  # help and policy pages, read only to see if the facts agree
+    for kind in ("faq", "returns", "about"):
+        for l in links.get(kind, []):
+            u = l["url"].rstrip("/")
+            if u in seen or len(extra_pages) >= 5 or not same_site(u, host) or not robots_allows(groups, "agentic-seo-audit", u)[0]:
+                continue
+            seen.add(u)
+            r = get(l["url"])
+            if r["status"] and r["status"] < 400:
+                extra_pages[u] = Page(r["url"], r["body"])
+    out["disagree"] = disagreements({**pages, **extra_pages})
+    out["headings"] = {urllib.parse.urlsplit(p.url).path or "/": [t for tag, t in p.headings if tag in ("h2", "h3") and t][:20] for p in pages.values()}
     for kind, p in pages.items():
         f = offer_facts(p)
         out["pages"].append({"kind": kind, "url": p.url, "title": p.title, "words_without_javascript": p.words,
@@ -538,6 +558,30 @@ def audit(site, extra=(), probe=True, pause=0.5, log=lambda s: None):
     return out, build_fixes(out, pages, groups, rb)
 
 
+FACTS = {
+    "Returns": re.compile(r"\b(\d{1,3})[- ]days? (?:free )?(?:returns?|refund|money[- ]back|to return)|\breturns? (?:(?:are )?accepted )?(?:within|for|in) (\d{1,3}) days?\b|"
+                          r"\b(?:within|have) (\d{1,3}) days (?:to return|for a refund|of delivery)", re.I),
+    "Warranty": re.compile(r"\b(\d{1,2})[- ](?:years?) (?:limited )?(?:warranty|guarantee)\b|\b(?:warranty|guarantee) (?:of|for|is|lasts) (\d{1,2}) years?\b", re.I),
+    "Free trial": re.compile(r"\b(\d{1,3})[- ]day (?:free )?trial\b", re.I),
+    "Free shipping over": re.compile(r"\bfree (?:\w+ )?shipping (?:on (?:all )?orders )?(?:over|above|from) ([$€£]\s?\d+)", re.I),
+}
+UNIT = {"Returns": " days", "Warranty": " years", "Free trial": " days", "Free shipping over": ""}
+
+
+def disagreements(pages):
+    """The same fact with a different number on two pages. One page can list several (sale items, holidays), so only pages with nothing in common count."""
+    out = []
+    for fact, rx in FACTS.items():
+        said = []
+        for p in pages.values():
+            values = {next(g for g in m.groups() if g) for m in rx.finditer(p.text)}
+            if values and p.url not in [u for u, _ in said]:
+                said.append((p.url, values))
+        if any(not a & b for _, a in said for _, b in said):
+            out.append({"fact": fact, "says": [{"value": " or ".join(sorted(v)) + UNIT[fact], "page": urllib.parse.urlsplit(u).path or "/"} for u, v in said]})
+    return out
+
+
 # ---------------------------------------------------------------- the points a script can judge
 
 def verdict(problems, checks, evidence, **more):
@@ -571,7 +615,8 @@ def point_in(pages, groups, rb, robots_unknown, refused, home, probes):
         ev.append("Your robots.txt lets in all 8 AI bots we check." if rb["status"] == 200 else "You have no robots.txt, so it blocks nobody.")
     training = [b for b in TRAINING_BOTS if not robots_allows(groups, b, urls[0])[0]]
     if training:
-        ev.append(f"You block these training bots: {', '.join(training)}. That's your call. It doesn't hide you from AI search.")
+        ev.append(f"You block these training bots: {', '.join(training)}. That's your call. It doesn't hide you from AI search."
+                  + (" Except Google-Extended: Gemini also needs it to use your site in an answer." if "Google-Extended" in training else ""))
     bad = [b for b, r in probes.items() if r["result"] == "refused"]
     if bad:
         checks.append(f"Your server lets a normal visitor in but turns away {', '.join(bad)}. That's usually a firewall rule. "
@@ -581,7 +626,7 @@ def point_in(pages, groups, rb, robots_unknown, refused, home, probes):
     elif not refused:
         checks.append("We didn't test your firewall. If it's your site, run this again without --no-bot-check.")
     for kind, p in pages.items():
-        if p.words < 100 and kind not in ("signup", "checkout"):
+        if p.words < 100 and p.scripted and kind not in ("signup", "checkout"):
             problems.append(f"{page_name(kind, p)} has only {p.words} words before JavaScript runs. Many AI crawlers see it almost empty.")
         if p.hidden_from_search():
             (ev if kind in ("signup", "checkout") else checks if kind == "returns" else problems).append(f"{page_name(kind, p)} is marked {' and '.join(p.hidden_from_search())}, so it tells search engines not to use it.")
@@ -658,7 +703,9 @@ def point_facts(pages, kind):
     priced = next(((p, own_price(p)) for p in main if own_price(p)), None)
     structured = next(((p, f) for p, f in facts if f["prices"]), None)
     path = lambda p: "your home page" if p is pages.get("home") else urllib.parse.urlsplit(p.url).path
-    if priced:
+    if priced and kind == "shop" and pages.get("product") not in (None, priced[0]) and not own_price(pages["product"]):
+        problems.append(f"No price in the text of {path(pages['product'])}. The one an agent can read is {clean(own_price(priced[0]).group(0)) if hasattr(own_price(priced[0]), 'group') else own_price(priced[0])} on {path(priced[0])}.")
+    elif priced:
         ev.append(f"Your price is in plain text on {path(priced[0])}: \"{snippet(priced[0].text, priced[1])}\"")
     else:
         problems.append("No price in the text an agent can read." + (" It's only in your structured data, and AI assistants often skip that." if structured else ""))
@@ -821,6 +868,8 @@ def read_answers(folder):
     if not brand or not questions:
         sys.exit(f'{folder}/questions.json needs "brand" and "questions".')
     you = [brand] + list(setup.get("also_called", []))
+    banned = [str(w) for w in setup.get("category_words", [])]
+    own = {i for i, q in enumerate(questions, 1) if banned and not any(re.search(rf"(?<!\w){re.escape(w)}(?:s|es)?(?!\w)", q, re.I) for w in banned)}
     rows, notes = [], []
     for base, _, names in sorted(os.walk(root)):
         where = os.path.relpath(base, root).split(os.sep)
@@ -835,7 +884,12 @@ def read_answers(folder):
                 notes.append(f"{label}: skipped. There is no question {q} in questions.json.")
                 continue
             with open(os.path.join(base, name), encoding="utf-8") as f:
-                head, _, body = f.read().partition("\n")
+                head, _, whole = f.read().partition("\n")
+            wrong = re.match(r"\s*wrong:\s*(.+)", whole, re.I)
+            if wrong:
+                whole = whole[wrong.end():]
+            body, searches = split_searches(whole)
+            body = URL_RE.sub(" ", body)  # a name inside a link is not a name the reader sees
             if not head.lower().startswith("picks:"):
                 notes.append(f'{label}: skipped. Line 1 must be "picks: A; B" or "picks: none".')
                 continue
@@ -849,15 +903,75 @@ def read_answers(folder):
                 seen.add(pick.lower())
                 picks.append(brand if says(pick, you) else pick)
             rows.append({"date": where[0], "assistant": where[1], "question": q, "picks": picks, "named": says(body, you),
-                         "pages": sorted({page_key(u) for u in URL_RE.findall(body)})})
-    return {"brand": brand, "questions": questions, "rows": rows, "notes": notes} if rows else None
+                         "own_words": q in own, "searches": searches, "wrong": wrong[1].strip() if wrong else "",
+                         "pages": sorted({page_key(u) for u in URL_RE.findall(whole)})})
+    return {"brand": brand, "you": you, "questions": questions, "rows": rows, "notes": notes, "banned": banned,
+            "rivals": [str(r) for r in setup.get("rivals", [])], "site": page_key("https://" + re.sub(r"^https?://", "", setup.get("site", ""))) if setup.get("site") else ""} if rows else None
+
+
+def split_searches(text):
+    """The answer itself, and the searches the assistant says it ran ("Searches:" and a list)."""
+    m = re.search(r"^\W*searches\W*$", text, re.I | re.M)
+    if not m:
+        return text, []
+    end = re.search(r"^\W*pages used\W*$", text[m.end():], re.I | re.M)
+    block = text[m.end():m.end() + end.start()] if end else text[m.end():]
+    found = [clean(re.sub(r"^\s*(?:\d+[.)]|[-*])\s*", "", l)) for l in block.splitlines() if l.strip()]
+    return text[:m.start()] + (text[m.end() + end.start():] if end else ""), found
+
+
+def loss(row, ans):
+    """What one answer did to you. Named is not picked, and each way to lose has its own fix."""
+    if row["wrong"]:
+        return "wrong"
+    if ans["brand"] in row["picks"]:
+        return "picked"
+    if row["named"]:
+        return "passed over"
+    if ans["site"] and any(p == ans["site"] or p.startswith(ans["site"] + "/") for p in row["pages"]):
+        return "source only"
+    return "rivals" if row["picks"] else "nobody"
+
+
+LOSSES = {
+    "picked": ("Picks you", "Keep these pages up to date"),
+    "wrong": ("Says something wrong about you", "Find the old page it read and correct it"),
+    "passed over": ("Names you, picks someone else", "Answer its reason on your page"),
+    "source only": ("Reads your page, never names you", "Put your name in the first sentence"),
+    "nobody": ("Names nobody", "Open ground. Publish the answer first"),
+    "rivals": ("Names rivals, not you", "Get on the pages it read"),
+}
+TOPICS = {"Price": r"price|pricing|cost|cheap|budget|under [$€£]?\d|deal", "Reviews and tests": r"reviews?|tested|rating|reddit|wirecutter",
+          "Best of lists": r"\bbest\b|\btop \d", "This year": r"\b20[2-3]\d\b", "Comparisons": r"\bvs\b|versus|alternatives?|compar",
+          "Returns and warranty": r"returns?\b|refund|warranty", "How to": r"how to|tips|fix"}
+
+
+def losses(ans):
+    count = collections.Counter(loss(r, ans) for r in latest(ans))
+    return [(k, count[k]) for k in LOSSES if count[k]]
+
+
+def added_names(ans):
+    """Names the assistant typed into its own searches that the buyer never said."""
+    rows = [r for r in latest(ans) if r["searches"]]
+    names = {}
+    for n in [ans["brand"]] + ans["rivals"] + [p for r in ans["rows"] for p in r["picks"]]:
+        names.setdefault(n.lower(), n)
+    count = collections.Counter(n for r in rows for n in names.values()
+                                if says(" ".join(r["searches"]), ans["you"] if n == ans["brand"] else [n]) and not says(ans["questions"][r["question"] - 1], [n]))
+    return len(rows), count.most_common()
+
+
+def topics(ans):
+    rows = [r for r in latest(ans) if r["searches"]]
+    return sorted(((sum(bool(re.search(rx, " ".join(r["searches"]), re.I)) for r in rows), t) for t, rx in TOPICS.items()), reverse=True)
 
 
 def tracker(ans):
     """For each assistant: how often every name gets picked, date by date, over the questions asked on all those dates."""
     out = []
-    for who in sorted({r["assistant"] for r in ans["rows"]}):
-        mine = [r for r in ans["rows"] if r["assistant"] == who]
+    for who, own in sorted({(r["assistant"], r["own_words"]) for r in ans["rows"]}):
+        mine = [r for r in ans["rows"] if r["assistant"] == who and r["own_words"] == own]
         dates = sorted({r["date"] for r in mine})[-12:]
         shared = set.intersection(*({r["question"] for r in mine if r["date"] == d} for d in dates))
         months, spelling = [], {}
@@ -867,10 +981,11 @@ def tracker(ans):
             for r in rows:
                 for name in r["picks"]:
                     picks[spelling.setdefault(name.lower(), name)] += 1
-            months.append({"date": d, "answers": len(rows), "picks": picks, "named": sum(r["named"] for r in rows)})
+            months.append({"date": d, "answers": len(rows), "picks": picks, "named": sum(r["named"] for r in rows),
+                           "nobody": sum(not r["picks"] for r in rows)})
         rivals = {n for m in months for n in m["picks"]} - {ans["brand"]}
         rivals = sorted(rivals, key=lambda n: (-months[-1]["picks"][n], -sum(m["picks"][n] for m in months), n.lower()))
-        out.append({"assistant": who, "months": months, "rivals": rivals, "shared": sorted(shared)})
+        out.append({"assistant": who, "own_words": own, "months": months, "rivals": rivals, "shared": sorted(shared)})
     return out
 
 
@@ -910,22 +1025,31 @@ def nice(assistant):
     return known.get(assistant.lower(), assistant)
 
 
+def tracker_title(t, ans):
+    who = nice(t["assistant"])
+    return f"Who {who} picks when buyers don't say \"{ans['banned'][0]}\"" if t["own_words"] else f"Who {who} picks"
+
+
 def tracker_table(t, brand, months=12, rivals=5):
     """Header and rows for one assistant, the owner last."""
     shown = t["months"][-months:]
     head = [""] + [day(m["date"]) for m in shown]
     rows = [[n] + [f"{m['picks'][n]} of {m['answers']}" for m in shown] for n in t["rivals"][:rivals]]
+    if any(m["nobody"] for m in shown):
+        rows.append(["Nobody"] + [f"{m['nobody']} of {m['answers']}" for m in shown])
     return head, rows + [["You"] + [f"{m['picks'][brand]} of {m['answers']}" for m in shown]]
 
 
 def tracker_csv(ans, path):
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["date", "assistant", "name", "picked_in", "answers"])
+        w.writerow(["date", "assistant", "questions", "name", "picked_in", "answers"])
         for t in tracker(ans):
             for m in t["months"]:
+                kind = "own words" if t["own_words"] else "category"
                 for name in [ans["brand"]] + t["rivals"]:
-                    w.writerow([m["date"], t["assistant"], name, m["picks"][name], m["answers"]])
+                    w.writerow([m["date"], t["assistant"], kind, name, m["picks"][name], m["answers"]])
+                w.writerow([m["date"], t["assistant"], kind, "(nobody)", m["nobody"], m["answers"]])
 
 
 def wrap(text, first="", rest=None):
@@ -945,13 +1069,26 @@ def picks_text(ans):
     for t in tracker(ans):
         head, rows = tracker_table(t, ans["brand"], months=3)
         widths = [16] + [10] * (len(head) - 1)
-        lines += ["", f"WHO {nice(t['assistant']).upper()} PICKS"] + columns(head, widths)
+        lines += [""] + wrap(tracker_title(t, ans).upper()) + columns(head, widths)
         for r in rows:
             lines += columns(r, widths)
-    return lines + [f"Ask again on {day(next_month(max(r['date'] for r in ans['rows'])))}."]
+    lines += [f"Ask again on {day(next_month(max(r['date'] for r in ans['rows'])))}."]
+    total = len(latest(ans))
+    lines += ["", f"WHY YOU LOSE, out of {total} answers"]
+    for k, n in losses(ans):
+        lines += [f"{n:>2}  {LOSSES[k][0]}"] + wrap(LOSSES[k][1], "    ")
+    n, names = added_names(ans)
+    if names:
+        lines += ["", "NAMES AI TYPED BY ITSELF"] + ["In its own searches. No buyer said them."]
+        lines += [f"{name:<16}{c} of {n}" for name, c in names[:5]]
+        if not any(name == ans["brand"] for name, _ in names):
+            lines += [f"{'You':<16}0 of {n}"]
+    if n:
+        lines += ["", "WHAT ELSE IT SEARCHED FOR"] + [f"{t:<22}{c} of {n}" for c, t in topics(ans)[:4] if c]
+    return lines
 
 
-def extras(folder, findings, ans):
+def extras(folder, findings, ans, data=None):
     """The rival, page, plan and pitch parts of findings.json, kept only where they hold up."""
     notes, fixes = [], os.path.join(folder, "fixes")
     items = lambda key, need: [x for x in findings.get(key) or [] if isinstance(x, dict) and x.get(need)]
@@ -979,12 +1116,20 @@ def extras(folder, findings, ans):
             p["picked"], p["question"] = first_pick(ans, q), ans["questions"][q - 1]
         plan.append(p)
     pitches = [ready(p) for p in items("pitches", "to")]
+    found = {d["fact"].lower(): d for d in (data or {}).get("disagree", [])}
+    for d in items("facts", "fact"):
+        if isinstance(d.get("says"), list) and len(d["says"]) > 1:
+            found[d["fact"].lower()] = {**found.get(d["fact"].lower(), {}), **d}
+        elif d.get("ignore"):
+            found.pop(d["fact"].lower(), None)
+        elif d["fact"].lower() in found and d.get("use"):
+            found[d["fact"].lower()] = {**found[d["fact"].lower()], "use": d["use"]}
     for p in pitches:
         if p["file"]:
             with open(os.path.join(fixes, p["file"]), encoding="utf-8") as f:
                 gaps = f.read().count("ASK THE OWNER")
             p["gaps"] = gaps
-    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "notes": notes}
+    return {"rival": rival, "pages": sorted(pages, key=lambda p: -p["answers"]), "plan": plan, "pitches": pitches, "facts": list(found.values()), "notes": notes}
 
 
 def names_on(p):
@@ -996,11 +1141,22 @@ def names_on(p):
 
 def extras_text(x):
     lines = []
+    if x["facts"]:
+        lines += ["", "YOUR PAGES DISAGREE"]
+        for d in x["facts"]:
+            lines += [d["fact"]]
+            for v in d["says"]:
+                lines += columns(("", v["value"], v["page"]), (3, 14, 29))
+            lines += wrap("Use: " + d["use"], "   ") if d.get("use") else []
     if x["rival"]:
         r, widths = x["rival"], (12, 17, 17)
         lines += ["", f"WHY AI PICKS {r['name'].upper()}"] + columns(("", r["name"], "You"), widths)
         for row in r["rows"]:
             lines += columns((row.get("what", ""), row.get("them", ""), row.get("you", "")), widths)
+        if r.get("against"):
+            lines += ["", f"WHAT AI SAYS AGAINST {r['name'].upper()}"]
+            for a in r["against"]:
+                lines += wrap(a["text"], f"{a['answers']}x  ", "    ")
         lines += [""] + wrap("Your opening: " + r["opening"]) if r.get("opening") else []
     if x["pages"]:
         lines += ["", "PAGES AI READS, in how many answers"]
@@ -1020,12 +1176,21 @@ def extras_text(x):
     return lines
 
 
+FREE_DATA = (
+    ("Your server log", "The pages ChatGPT, Claude and Perplexity open for a person who is asking right now. Run the script with: log access.log"),
+    ("Bing Webmaster Tools, AI Performance", "The searches Copilot ran before it used your pages. Free, and it can import your site from Google."),
+    ("Google Search Console, Generative AI report", "Clicks and views from AI Overviews and AI Mode. Small sites may not see it yet."),
+    ("Ask every new customer", "\"How did you first hear about us?\" Analytics can't see someone who asked an AI, then typed your address."),
+)
+
+
 def from_answers(ans, x):
     """What the saved answers settle on their own for steps 4 and 7. They can fail a step, never pass it."""
     out = {}
     if ans:
-        worst = min(((sum(r["named"] for r in rows), len(rows), who) for who in {r["assistant"] for r in latest(ans)}
-                     for rows in [[r for r in latest(ans) if r["assistant"] == who]]), key=lambda t: t[0] / t[1])
+        scored = [r for r in latest(ans) if not r["own_words"]] or latest(ans)
+        worst = min(((sum(r["named"] for r in rows), len(rows), who) for who in {r["assistant"] for r in scored}
+                     for rows in [[r for r in scored if r["assistant"] == who]]), key=lambda t: t[0] / t[1])
         if worst[0] * 2 < worst[1]:
             out[7] = f"{nice(worst[2])} named you in {worst[0]} of {worst[1]} answers."
     on = sum(bool(p.get("names_you")) for p in x["pages"])
@@ -1093,16 +1258,27 @@ def to_markdown(data, points, top, files, history, ans=None, x=None):
     row = lambda cells: "| " + " | ".join(esc(c) for c in cells) + " |"
     link = lambda f: f"[{f}](fixes/{urllib.parse.quote(f)})"
     if ans:
-        out += ["", "## Who AI picks"]
         for t in tracker(ans):
             head, rows = tracker_table(t, ans["brand"])
-            out += ["", f"{nice(t['assistant'])}, {len(t['shared'])} questions. How many answers pick each one:", "", row(head), "|---" * len(head) + "|"] + [row(r) for r in rows]
+            out += ["", f"## {tracker_title(t, ans)}", "", f"{len(t['shared'])} questions. How many answers pick each one:", "", row(head), "|---" * len(head) + "|"] + [row(r) for r in rows]
         out += ["", f"Ask the same questions again on {next_month(max(r['date'] for r in ans['rows']))}. The answers are in [answers/](answers), the counts in [tracker.csv](tracker.csv)."]
+        out += ["", "## Why you lose", "", f"| Out of {len(latest(ans))} answers | What AI does | What to do |", "|---|---|---|"] + [row((n, *LOSSES[k])) for k, n in losses(ans)]
+        n, names = added_names(ans)
+        if names:
+            out += ["", "## Names AI typed by itself", "", f"No buyer said them. AI put them in its own searches, counted over {n} answers.", "", "| Name | Answers |", "|---|---|"] + [row(x_) for x_ in names[:8]]
+            out += [row(("You", 0))] if not any(name == ans["brand"] for name, _ in names) else []
+        if n:
+            out += ["", "## What else it searched for", "", f"| Topic | Out of {n} answers |", "|---|---|"] + [row((t, c)) for c, t in topics(ans) if c]
+    if x and x["facts"]:
+        out += ["", "## Your pages disagree", "", "An agent can read any of these. Keep one, on every page.", "", "| Fact | What your pages say | Use this everywhere |", "|---|---|---|"]
+        out += [row((d["fact"], "; ".join(f"{v['value']} on {v['page']}" for v in d["says"]), d.get("use", "ASK THE OWNER"))) for d in x["facts"]]
     if x and x["rival"]:
         r = x["rival"]
         out += ["", f"## Why AI picks {r['name']}", ""] + ([f"On \"{r['question']}\"", ""] if r.get("question") else [])
         out += [row(("", r["name"], "You")), "|---|---|---|"]
         out += [row((w.get("what", ""), f"[{w['them']}]({w['source']})" if w.get("source") else w.get("them", ""), w.get("you", ""))) for w in r["rows"]]
+        if r.get("against"):
+            out += ["", f"What AI says against {r['name']}:", ""] + [f"- {a['text']} ({a['answers']} answers)" for a in r["against"]]
         out += ["", f"**Your opening:** {r['opening']}"] if r.get("opening") else []
         out += ["", "This is what an agent can see. It's a likely reason, not proof."]
     if x and x["pages"]:
@@ -1117,6 +1293,8 @@ def to_markdown(data, points, top, files, history, ans=None, x=None):
                 for i, p in enumerate(x["pitches"], 1)]
     if files:
         out += ["", "## Your fixes, already written", ""] + [f"- [{f}](fixes/{urllib.parse.quote(f)})" for f in files]
+    if x:
+        out += ["", "## Free data only you can open", ""] + [f"- **{t}.** {d}" for t, d in FREE_DATA]
     if data.get("notes"):
         out += ["", "## Notes", ""] + [f"- {n}" for n in data["notes"]]
     out += ["", "This shows what an agent can read and do on your site. Nobody can promise you a ranking or a sale.", ""]
@@ -1144,15 +1322,27 @@ def extras_html(ans, x, e):
     ready = lambda f: f"<a href='fixes/{e(urllib.parse.quote(f))}'>{e(f)}</a>" if f else "Next"
     for t in tracker(ans) if ans else []:
         head, rows = tracker_table(t, ans["brand"])
-        out += f"<h2>Who {e(nice(t['assistant']))} picks</h2><table class=num><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>"
+        out += f"<h2>{e(tracker_title(t, ans))}</h2><table class=num><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr>"
         out += "".join(f"<tr{' class=you' if r is rows[-1] else ''}>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
     if ans:
         out += f"<p class=sub>Ask the same questions again on {e(day(next_month(max(r['date'] for r in ans['rows']))))}.</p>"
+        grid = lambda rows, cls="num": f"<table class={cls}>" + "".join(f"<tr{' class=you' if r[0] == 'You' else ''}>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
+        out += f"<h2>Why you lose</h2><p class=sub>Out of {len(latest(ans))} answers.</p>" + grid([(n, *LOSSES[k]) for k, n in losses(ans)])
+        n, names = added_names(ans)
+        if names:
+            mine = [] if any(name == ans["brand"] for name, _ in names) else [("You", f"0 of {n}")]
+            out += "<h2>Names AI typed by itself</h2><p class=sub>No buyer said them. AI put them in its own searches.</p>" + grid([(name, f"{c} of {n}") for name, c in names[:6]] + mine)
+        if n:
+            out += "<h2>What else it searched for</h2>" + grid([(t, f"{c} of {n}") for c, t in topics(ans)[:5] if c])
+    if x["facts"]:
+        out += "<h2>Your pages disagree</h2><p class=sub>An agent can read any of these. Keep one, on every page.</p><ol>" + "".join(
+            f"<li><span class=n>{i}</span><b>{e(d['fact'])}</b><span></span><p>{'<br>'.join(e(v['value'] + ' on ' + v['page']) for v in d['says'])}</p>"
+            + (f"<p><b>Use:</b> {e(d['use'])}</p>" if d.get("use") else "") + "</li>" for i, d in enumerate(x["facts"], 1)) + "</ol>"
     if x["rival"]:
         r = x["rival"]
         out += f"<h2>Why AI picks {e(r['name'])}</h2>" + (f"<p class=sub>{e(r['question'])}</p>" if r.get("question") else "")
         out += f"<table><tr><th></th><th>{e(r['name'])}</th><th>You</th></tr>" + "".join(
-            f"<tr><td>{e(w.get('what', ''))}</td><td>{a(w.get('source'), w.get('them', ''))}</td><td>{e(w.get('you', ''))}</td></tr>" for w in r["rows"]) + "</table>" + (f"<p class=open><b>Your opening:</b> {e(r['opening'])}</p>" if r.get("opening") else "") + "<p class=sub>This is what an agent can see. It's a likely reason, not proof.</p>"
+            f"<tr><td>{e(w.get('what', ''))}</td><td>{a(w.get('source'), w.get('them', ''))}</td><td>{e(w.get('you', ''))}</td></tr>" for w in r["rows"]) + "</table>" + ("<ul class=files>" + "".join(f"<li>AI says against it: {e(a_['text'])} <span class=n>({e(a_['answers'])} answers)</span></li>" for a_ in r.get("against", [])) + "</ul>" if r.get("against") else "") + (f"<p class=open><b>Your opening:</b> {e(r['opening'])}</p>" if r.get("opening") else "") + "<p class=sub>This is what an agent can see. It's a likely reason, not proof.</p>"
     li = lambda n, title, status, text: f"<li><span class=n>{n}</span><b>{title}</b><span></span>" + (f"<p>{e(text)}</p>" if text else "") + (f"<p>{status}</p>" if status else "") + "</li>"
     if x["pages"]:
         out += "<h2>Pages AI reads</h2><p class=sub>And how many of the newest answers cite each one.</p><ol>" + "".join(li(f"{p['answers']}x", a(p["url"], p.get("title") or page_key(p["url"])), "", names_on(p)) for p in x["pages"]) + "</ol>"
@@ -1161,6 +1351,7 @@ def extras_html(ans, x, e):
             li(i, e(p["question"]), ready(p["file"]), f"AI picks {p['picked']}" if p.get("picked") else p.get("why", "")) for i, p in enumerate(x["plan"], 1)) + "</ol>"
     if x["pitches"]:
         out += "<h2>Pitches to send</h2><ol>" + "".join(li(i, a(p.get("url"), p["to"]), ready(p["file"]) if p["file"] else "", p.get("why", "")) for i, p in enumerate(x["pitches"], 1)) + "</ol>"
+    out += "<h2>Free data only you can open</h2><ol>" + "".join(li(i, e(t), "", d) for i, (t, d) in enumerate(FREE_DATA, 1)) + "</ol>"
     return out
 
 
@@ -1205,7 +1396,7 @@ def make_report(folder):
     except ValueError as e:
         sys.exit(f"findings.json is not valid JSON: {e}")
     ans = read_answers(folder)
-    x = extras(folder, findings, ans)
+    x = extras(folder, findings, ans, data)
     points, problems = merge(data, findings, from_answers(ans, x))
     problems += (ans["notes"] if ans else []) + x["notes"]
     top = fix_first(points, findings)
@@ -1224,6 +1415,35 @@ def make_report(folder):
     for p in problems:
         print("note: " + p, file=sys.stderr)
     print(f"\nReport: {os.path.join(folder, 'report.html')}")
+
+
+LIVE_BOTS = {"ChatGPT-User": "ChatGPT", "Claude-User": "Claude", "Perplexity-User": "Perplexity", "MistralAI-User": "Mistral", "DuckAssistBot": "DuckDuckGo"}
+LOG_LINE = re.compile(r'"(?:GET|HEAD) (\S+)[^"]*" (\d{3})')
+
+
+def show_log(path):
+    """Pages that assistants opened while a person was waiting for an answer. Reads the file on this computer and sends nothing."""
+    pages, dead, who = collections.Counter(), collections.Counter(), collections.Counter()
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                bot = next((b for b in LIVE_BOTS if b in line), None)
+                m = LOG_LINE.search(line) if bot else None
+                if m and not re.search(r"\.(?:js|css|png|jpe?g|svg|webp|ico|woff2?)(?:\?|$)|^/robots\.txt", m[1]):
+                    page = m[1].split("?")[0]
+                    who[LIVE_BOTS[bot]] += 1
+                    pages[page] += 1
+                    dead[page] += m[2] in ("404", "410")
+    except OSError as e:
+        sys.exit(f"Could not read {path}: {e.strerror}")
+    if not who:
+        print("No page opened by ChatGPT, Claude or Perplexity for a person in this log.")
+        return
+    print("OPENED FOR A PERSON WHO WAS ASKING\n" + "\n".join(f"{n:>5}  {w}" for w, n in who.most_common()))
+    print("\nYOUR PAGES THEY OPENED\n" + "\n".join(f"{n:>5}  {p}" for p, n in pages.most_common(15)))
+    if +dead:
+        print("\nDEAD PAGES THEY HIT, redirect these\n" + "\n".join(f"{n:>5}  {p}" for p, n in (+dead).most_common(10)))
+    print("\nNames in a log can be faked, so treat small numbers with care.")
 
 
 def show_answers(folder):
@@ -1251,9 +1471,14 @@ def main(argv=None):
     a.add_argument("--out", default="agentic-seo")
     q = sub.add_parser("answers", help="count who the saved AI answers pick and which pages they read")
     q.add_argument("--out", default="agentic-seo")
+    g = sub.add_parser("log", help="show the pages AI opens for a person who is asking, from your server log")
+    g.add_argument("file")
     r = sub.add_parser("report", help="write report.html and report.md")
     r.add_argument("--out", default="agentic-seo")
     args = ap.parse_args(argv)
+    if args.cmd == "log":
+        show_log(args.file)
+        return 0
     if args.cmd == "answers":
         show_answers(args.out)
         return 0
