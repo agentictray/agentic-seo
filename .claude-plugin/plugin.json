@@ -1,0 +1,19 @@
+{
+  "name": "agentic-seo",
+  "version": "1.3.2",
+  "description": "Shows you who ChatGPT and other AI pick instead of you and why, then writes the fixes, the pages and the emails. For software, it also shows what would make your customers' AI agents leave.",
+  "author": {
+    "name": "Traiano",
+    "url": "https://github.com/agentictray"
+  },
+  "homepage": "https://github.com/agentictray/agentic-seo",
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "ai-search",
+    "agentic-commerce",
+    "seo",
+    "geo",
+    "churn"
+  ]
+}

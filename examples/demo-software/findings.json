@@ -1,0 +1,94 @@
+{
+ "product": "Pipewren",
+ "label": "example company",
+ "points": {
+  "1": {
+   "status": "fix",
+   "evidence": "/docs/rate-limits says \"100 requests per minute and 5,000 requests per day\" for each workspace. It doesn't say what the API sends at the limit. More means \"contact your account manager\". Editing 10,000 contacts takes 10,000 calls: the day is used up in 50 minutes and the job ends on day 2.",
+   "fix": "Send Retry-After and sell more calls on /pricing."
+  },
+  "2": {
+   "status": "fix",
+   "evidence": "On 9 Nov the API was down 6h 10m. You posted at 08:10 UTC and next at 13:52: 5h 42m with no word. The feed is there, but /status doesn't link to it.",
+   "fix": "Post every 30 minutes, even if nothing changed."
+  },
+  "3": {
+   "status": "fix",
+   "evidence": "No key: \"Invalid credentials\". An address that doesn't exist: a web page that says \"Page not found. Oops.\" The docs don't list any other error.",
+   "fix": "Say what to do next in every error, as JSON."
+  },
+  "4": {
+   "status": "fix",
+   "evidence": "/docs/authentication says \"Each workspace has one key. It has full access. Keys expire after 90 days. Enter the code we text you to renew it.\" Every agent shares it, and stops until a person types the code.",
+   "fix": "Give each agent its own key with scopes."
+  },
+  "5": {
+   "status": "fix",
+   "evidence": "/features lists 10 jobs. 6 are in the API. 3 aren't: merge duplicates, reports and email sequences. Editing many contacts works only one by one.",
+   "fix": "Start with POST /contacts/bulk."
+  },
+  "6": {
+   "status": "fix",
+   "evidence": "Team is public: \"$400 a month, 10 people\". The next step is \"Enterprise: contact sales\". No page I read says how to export. The terms say \"We may change our fees at any time\".",
+   "fix": "Publish the export and a 60-day price warning."
+  },
+  "7": {
+   "status": "fix",
+   "evidence": "Your export splits agents from people. 2 paying accounts had an agent calling and it stopped: Harbor Dental on 3 Dec and Oakline Roofing on 9 Dec. Worth a message. It doesn't prove they left.",
+   "fix": "Write to both today."
+  }
+ },
+ "fix_first": [
+  {
+   "title": "Write to Harbor Dental and Oakline Roofing today",
+   "why": "Their agents stopped on 3 and 9 December. Each pays $400 a month. Harbor Dental hit your limit 212 times in its last week."
+  },
+  {
+   "title": "Say when to call again, and sell more calls",
+   "why": "Fernhill Legal pays $900 a month and hit your limit 640 times this week. Two of the three test agents named the limit as the reason to leave."
+  },
+  {
+   "title": "Post every 30 minutes when you're down",
+   "why": "On 9 November you said nothing for 5h 42m."
+  }
+ ],
+ "gaps": [
+  {
+   "job": "Edit many contacts at once",
+   "api": "Part, one by one",
+   "fix": "POST /contacts/bulk"
+  },
+  {
+   "job": "Merge duplicate contacts",
+   "api": "No",
+   "fix": "POST /contacts/merge"
+  },
+  {
+   "job": "Send an email sequence",
+   "api": "No",
+   "fix": "POST /sequences and POST /sequences/{id}/send"
+  },
+  {
+   "job": "Build a report",
+   "api": "No",
+   "fix": "POST /reports"
+  }
+ ],
+ "errors": [
+  {
+   "when": "No key",
+   "now": "Invalid credentials",
+   "better": "No key in this request. Send your Pipewren API key. No key yet? Ask your user to create one in Settings."
+  },
+  {
+   "when": "Wrong address",
+   "now": "A web page: Page not found. Oops.",
+   "better": "No such address. All of them: https://pipewren.example/openapi.json"
+  },
+  {
+   "when": "At the limit",
+   "now": "Not in the docs. They say only: requests fail until the window resets.",
+   "better": "Limit of 100 requests a minute reached. Call GET /contacts again in 40 seconds."
+  }
+ ]
+}

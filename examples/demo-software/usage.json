@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-28",
+  "columns": {
+    "account": "account",
+    "at": "date",
+    "via": "via",
+    "feature": "feature",
+    "status": "status",
+    "calls": "calls"
+  },
+  "accounts": 8,
+  "skipped_rows": 0,
+  "days_covered": 120,
+  "agents_split": true,
+  "agent_share_30d": 97,
+  "quiet": [
+    {
+      "account": "Harbor Dental",
+      "last": "2026-12-03",
+      "before": 879.1,
+      "people_still_in": true,
+      "pays": 400.0,
+      "last_action": null
+    },
+    {
+      "account": "Oakline Roofing",
+      "last": "2026-12-09",
+      "before": 561.5,
+      "people_still_in": false,
+      "pays": 400.0,
+      "last_action": "contacts.list"
+    }
+  ],
+  "fading": [
+    {
+      "account": "Marsh and Vale",
+      "before": 518,
+      "now": 168,
+      "pays": 400.0
+    }
+  ],
+  "unused": [
+    {
+      "account": "Tallow Studio",
+      "pays": 400.0,
+      "last": "2026-09-23"
+    }
+  ],
+  "unused_needs_90_days": false,
+  "one_job": [
+    {
+      "account": "Brightmoor Gyms",
+      "job": "contacts.list",
+      "pays": 400.0
+    }
+  ],
+  "hit_limit": [
+    {
+      "account": "Fernhill Legal",
+      "times": 640,
+      "first": "2026-12-22",
+      "last": "2026-12-28",
+      "pays": 900.0
+    },
+    {
+      "account": "Harbor Dental",
+      "times": 212,
+      "first": "2026-11-27",
+      "last": "2026-12-03",
+      "pays": 400.0
+    }
+  ]
+}

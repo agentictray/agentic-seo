@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+
+# added after a bot scare
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Disallow: /

@@ -1,0 +1,14 @@
+{
+  "name": "agentic-seo",
+  "owner": {
+    "name": "Traiano",
+    "url": "https://github.com/agentictray"
+  },
+  "plugins": [
+    {
+      "name": "agentic-seo",
+      "source": "./",
+      "description": "Shows you who ChatGPT and other AI pick instead of you, and writes what you need to change that."
+    }
+  ]
+}

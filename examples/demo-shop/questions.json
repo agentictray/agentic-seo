@@ -1,0 +1,41 @@
+{
+  "brand": "Fellrun",
+  "also_called": [
+    "Fellrun Trail Runner"
+  ],
+  "site": "fellrun.example",
+  "category_words": [
+    "trail running shoe",
+    "shoe",
+    "trail",
+    "running",
+    "runner",
+    "sneaker",
+    "footwear"
+  ],
+  "rivals": [
+    "Salomon",
+    "Hoka",
+    "Altra",
+    "Brooks"
+  ],
+  "questions": [
+    "What's the best trail running shoe?",
+    "Which trail running shoe is best for wet rock and gravel roads?",
+    "What's a good trail running shoe under $100?",
+    "How do I stop my trail running shoes from slipping on wet rock?",
+    "What are the best alternatives to the Salomon Speedcross?",
+    "I keep sliding on wet rock on my morning hill route. What should I change?",
+    "My feet stay soaked for two days after a muddy weekend in the woods. How do I avoid that?",
+    "I jog on a gravel road and then up a rocky hill. What do I need so I don't fall?",
+    "Which small US companies still make their outdoor gear by hand?",
+    "I have $100 to start jogging in the hills near my house. What should I buy first?"
+  ],
+  "pairs": [
+    {
+      "changed": "once a week, then 60 miles a week",
+      "a": "Which trail running shoe should I buy for wet rock? I run once a week.",
+      "b": "Which trail running shoe should I buy for wet rock? I run 60 miles a week."
+    }
+  ]
+}

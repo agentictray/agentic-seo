@@ -1,0 +1,4 @@
+interface:
+  display_name: "agentic-seo"
+  short_description: "See who AI picks instead of you, and fix it"
+  default_prompt: "Use $agentic-seo to check my website and write the fixes."

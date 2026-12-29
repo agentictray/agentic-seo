@@ -1,0 +1,21 @@
+AGENTIC-SEO   northbeam.example (demo store)   5 of 7
+
+1  Stop blocking them                PASS
+2  Answer the exact question         PASS
+3  Show you're safe to buy from      PASS
+4  Get on the "best X" lists         FIX
+   Still on 0 of the 5 outside pages. The 3
+   pitches are written, not sent.
+5  Put returns next to the price     PASS
+6  Let agents check out as a guest   PASS
+7  Send an agent to buy from you     FIX
+   The checkout boxes have labels now. But
+   Claude named you in 0 of 15 answers. Ask
+   again on 24 January.
+
+FIX FIRST
+1  Send the 3 pitches
+2  Ask your buyers for reviews
+3  Ask AI the same 10 questions on 24 January
+
+Report: examples/demo-store/after/report.html

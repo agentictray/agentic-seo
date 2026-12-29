@@ -1,0 +1,221 @@
+{
+  "points": {
+    "2": {
+      "status": "fix",
+      "evidence": "0 of your first 5 questions have a page. The closest line is \"soft enough for wet rock and hard enough for a gravel road\", under the headline \"Made for more\".",
+      "fix": "Publish the drafts in fixes/pages/"
+    },
+    "3": {
+      "status": "fix",
+      "evidence": "You do say who makes them: \"We make and sell every pair ourselves.\" But the return days sit where AI can't read them, and nothing backs \"soft enough for wet rock\" or \"dries overnight\".",
+      "fix": "Answer the questions in proof.md"
+    },
+    "4": {
+      "status": "fix",
+      "evidence": "A web search for your first 5 questions led to 8 pages we could open. None names Fellrun."
+    },
+    "5": {
+      "status": "fix",
+      "evidence": "The price is there: \"$98.00. In stock. Shipping calculated at checkout.\" The 30 days to return and the shipping cost are not."
+    },
+    "6": {
+      "status": "fix",
+      "evidence": "Add to cart is a painted box, not a button. We pressed it, it said \"Added!\", it sent nothing, and the cart stayed empty. The cart has no link to the checkout."
+    },
+    "7": {
+      "status": "fix",
+      "evidence": "The walk stopped at an empty cart. The 10 questions weren't put to an AI in this run, so we don't know yet if it names you."
+    }
+  },
+  "fix_first": [
+    {
+      "title": "Make Add to cart fill the cart",
+      "why": "It says \"Added!\" and the cart stays empty. Nobody can buy."
+    },
+    {
+      "title": "Let AI read your return and shipping pages",
+      "why": "Line 4 of robots.txt keeps it out of /policies/."
+    },
+    {
+      "title": "Put shipping cost and 30-day returns next to the $98",
+      "why": "Your site answers 0 of 5 questions about after the sale."
+    }
+  ],
+  "rival": {
+    "name": "Brooks Cascadia 19",
+    "question": "What's the best trail running shoe?",
+    "rows": [
+      {
+        "what": "Price",
+        "them": "$150, now $119.95",
+        "you": "$98",
+        "source": "https://www.brooksrunning.com/en_us/mens/shoes/trail-shoes/cascadia-19/1104571D028.080.html"
+      },
+      {
+        "what": "Weight",
+        "them": "10.8 oz",
+        "you": "9.1 oz",
+        "source": "https://www.runrepeat.com/brooks-cascadia-19"
+      },
+      {
+        "what": "Lugs",
+        "them": "3.8 mm",
+        "you": "5 mm",
+        "source": "https://www.runrepeat.com/brooks-cascadia-19"
+      },
+      {
+        "what": "Returns",
+        "them": "90 days, worn is OK",
+        "you": "30 days, AI can't read it",
+        "source": "https://www.brooksrunning.com/en_us/brooks-run-happy-promise/"
+      },
+      {
+        "what": "Reviews",
+        "them": "91 at Zappos",
+        "you": "None",
+        "source": "https://www.zappos.com/product/review/10002905/page/2"
+      },
+      {
+        "what": "Lab tests",
+        "them": "2 we read",
+        "you": "None",
+        "source": "https://www.outdoorgearlab.com/reviews/shoes-and-boots/trail-running-shoes-men/brooks-cascadia-19"
+      }
+    ],
+    "opening": "Their product page gives no weight and no lug depth. Yours gives both, and yours is lighter."
+  },
+  "pages": [
+    {
+      "url": "https://gearjunkie.com/footwear/running-footwear/best-trail-running-shoes",
+      "title": "GearJunkie, best trail running shoes",
+      "names": [
+        "Hoka",
+        "Salomon",
+        "Saucony",
+        "Scarpa",
+        "The North Face",
+        "Nnormal",
+        "Merrell",
+        "Altra",
+        "Brooks",
+        "On",
+        "Topo Athletic"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://runrepeat.com/guides/best-trail-running-shoes",
+      "title": "RunRepeat, best trail running shoes",
+      "names": [
+        "adidas",
+        "Salomon",
+        "ASICS",
+        "Hoka",
+        "Merrell",
+        "New Balance"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://www.rei.com/learn/expert-advice/best-trail-running-shoes",
+      "title": "REI, best trail running shoes",
+      "names": [
+        "New Balance",
+        "Brooks",
+        "Topo Athletic",
+        "Salomon",
+        "Altra"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://www.outdoorlife.com/gear/best-trail-running-shoes/",
+      "title": "Outdoor Life, best trail running shoes (2023)",
+      "names": [
+        "Brooks",
+        "Saucony",
+        "Hoka",
+        "La Sportiva",
+        "Altra"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://www.brooksrunning.com/en_us/blog/advice-tips/best-trail-shoes-for-wet-conditions.html",
+      "title": "Brooks, best trail shoes for wet conditions",
+      "names": [
+        "Brooks"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://runrepeat.com/ranking/rankings-of-trail-cheap-running-shoes",
+      "title": "RunRepeat, cheap trail shoes ranked",
+      "names": [
+        "ASICS",
+        "New Balance",
+        "Nike",
+        "Merrell"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://www.outdoorgearlab.com/reviews/shoes-and-boots/trail-running-shoes-men/salomon-speedcross-5",
+      "title": "OutdoorGearLab, Salomon Speedcross 5 review",
+      "names": [
+        "Salomon",
+        "Saucony",
+        "Brooks"
+      ],
+      "names_you": false
+    },
+    {
+      "url": "https://www.rei.com/learn/expert-advice/how-to-trail-run-in-the-mud.html",
+      "title": "REI, how to run in the mud",
+      "names": [],
+      "names_you": false
+    }
+  ],
+  "cart": {
+    "pressed": "ADD TO CART, size 9, $98.00",
+    "said": "Added!",
+    "in_cart": "nothing",
+    "total": "",
+    "ok": false
+  },
+  "plan": [
+    {
+      "question": "Fellrun Trail Runner vs Brooks Cascadia 19",
+      "why": "The brand most lists name",
+      "file": "pages/1-fellrun-vs-brooks-cascadia-19.md"
+    },
+    {
+      "question": 2,
+      "file": "pages/2-wet-rock-and-gravel.md",
+      "why": "No page answers it"
+    },
+    {
+      "question": 3,
+      "file": "pages/3-under-100.md",
+      "why": "Your $98 fits, and no page says so"
+    },
+    {
+      "question": 4,
+      "why": "You sell a sole for wet rock, and no page explains it"
+    }
+  ],
+  "pitches": [
+    {
+      "to": "GearJunkie, best trail running shoes",
+      "url": "https://gearjunkie.com/footwear/running-footwear/best-trail-running-shoes",
+      "why": "Its budget pick costs $140. Yours costs $98",
+      "file": "pitches/1-gearjunkie.md"
+    },
+    {
+      "to": "RunRepeat, best trail running shoes",
+      "url": "https://runrepeat.com/guides/best-trail-running-shoes",
+      "why": "Its lab can check your wet rock claim",
+      "file": "pitches/2-runrepeat.md"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+WOULD AI AGENTS DROP PIPEWREN (EXAMPLE COMPANY)?
+An agent has 7 reasons to leave you
+
+1  It hits a limit mid-job                FIX
+2  You go down and say nothing            FIX
+3  Your error is a dead end               FIX
+4  It can't log in                        FIX
+5  Your API does less than your app       FIX
+6  It can't see the price or the way out  FIX
+7  It left and you didn't notice          FIX
+
+FIX FIRST
+1  Write to Harbor Dental and Oakline Roofing
+   today
+2  Say when to call again, and sell more calls
+3  Post every 30 minutes when you're down
+
+WOULD AN AGENT RENEW YOU?
+3 fresh agents read your public pages and
+decided the renewal. 3 would leave you. A
+test, not a forecast.
+- Leave you
+    Your agents work through the API all day,
+    but Pipewren caps the whole company at
+    5,000 requests a day and its API file has
+    no way to merge contacts, bulk edit, build
+    reports or run email sequences.
+    The line that decided it: "Each workspace
+    can make 100 requests per minute and 5,000
+    requests per day. When you reach the
+    limit, requests fail until the window
+    resets."
+    Would move to: Close
+- Leave you
+    Agents that work through the API all day
+    share one small daily request cap, and
+    once it is used up every call fails until
+    the window resets.
+    The line that decided it: "Each workspace
+    can make 100 requests per minute and 5,000
+    requests per day. When you reach the
+    limit, requests fail until the window
+    resets."
+    Would move to: Attio
+- Leave you
+    Our agents work through the API all day,
+    but Pipewren gives them one shared full-
+    access key that a person must renew by
+    text code every 90 days, a hard daily cap,
+    and no API for four of its ten listed
+    features.
+    The line that decided it: "Each workspace
+    has one key. It has full access. Keys
+    expire after 90 days. Enter the code we
+    text you to renew it."
+    Would move to: Attio
+
+YOUR OUTAGES, AS AN AGENT SAW THEM
+From your own status page, last 180 days.
+Longest silence first.
+- 9 Nov
+    API errors
+    Lasted: 6h 10m
+    Longest silence: 5h 42m
+
+YOUR APP DOES IT, YOUR API DOESN'T
+- Edit many contacts at once
+    In the API: Part, one by one
+    Build this: POST /contacts/bulk
+- Merge duplicate contacts
+    In the API: No
+    Build this: POST /contacts/merge
+- Send an email sequence
+    In the API: No
+    Build this: POST /sequences and POST
+    /sequences/{id}/send
+- Build a report
+    In the API: No
+    Build this: POST /reports
+
+YOUR ERRORS, REWRITTEN
+- No key
+    Now: Invalid credentials
+    Better: No key in this request. Send your
+    Pipewren API key. No key yet? Ask your
+    user to create one in Settings.
+- Wrong address
+    Now: A web page: Page not found. Oops.
+    Better: No such address. All of them:
+    https://pipewren.example/openapi.json
+- At the limit
+    Now: Not in the docs. They say only:
+    requests fail until the window resets.
+    Better: Limit of 100 requests a minute
+    reached. Call GET /contacts again in 40
+    seconds.
+
+WRITE TO THESE ACCOUNTS FIRST
+8 accounts, up to 28 Dec. Agents made 97% of
+calls in the last 30 days.
+- Harbor Dental
+    Its agent stopped on 3 Dec, people still
+    use it. Hit your limit 212 times, 27 Nov
+    to 3 Dec
+    $400 a month
+- Oakline Roofing
+    Its agent stopped on 9 Dec
+    $400 a month
+- Tallow Studio
+    Pays, no use in 90 days
+    $400 a month
+- Fernhill Legal
+    Hit your limit 640 times, 22 Dec to 28 Dec
+    $900 a month
+- Marsh and Vale
+    From 518 calls a week to 168
+    $400 a month
+- Brightmoor Gyms
+    Uses you for one job: contacts.list
+    $400 a month
+
+YOUR FILES
+Drafts. Fill the gaps, then use them.
+- fixes/agent-login.md
+- fixes/emails/1-harbor-dental.md
+- fixes/emails/2-oakline-roofing.md
+- fixes/emails/3-tallow-studio.md
+- fixes/emails/4-fernhill-legal.md
+- fixes/emails/5-marsh-and-vale.md
+- fixes/errors.md
+- fixes/leaving.md
+- fixes/limits.md
+- fixes/outage.md
+- fixes/price-change.md
+- fixes/track-agents.sql
+
+NOTES
+- 28 gaps for you to fill in 11 files. Search
+  for ASK THE OWNER in fixes/.
+
+Run it again on 28 Jan.
+
+Report: examples/demo-software/report.html

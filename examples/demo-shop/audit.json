@@ -1,0 +1,301 @@
+{
+  "tool": "agentic-seo 1.3.0",
+  "site": "Fellrun (example shop)",
+  "url": "https://fellrun.example",
+  "date": "2026-12-28",
+  "pages": [
+    {
+      "kind": "home",
+      "url": "https://fellrun.example",
+      "title": "Trail shoes | Fellrun",
+      "words_without_javascript": 104,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "faq",
+      "url": "https://fellrun.example/pages/faq",
+      "title": "FAQ | Fellrun",
+      "words_without_javascript": 45,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "product",
+      "url": "https://fellrun.example/products/trail-runner",
+      "title": "Trail Runner | Fellrun",
+      "words_without_javascript": 118,
+      "structured_data": [],
+      "hidden_from_search": []
+    },
+    {
+      "kind": "shop",
+      "url": "https://fellrun.example/collections/trail",
+      "title": "All shoes | Fellrun",
+      "words_without_javascript": 86,
+      "structured_data": [],
+      "hidden_from_search": []
+    }
+  ],
+  "points": {
+    "1": {
+      "status": "fix",
+      "problems": [
+        "Line 4 of your robots.txt blocks all 8 AI bots we check on /policies/refund-policy, /policies/shipping-policy."
+      ],
+      "to_confirm": [],
+      "evidence": [
+        "Your server let in visits named OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot."
+      ],
+      "blocked_bots": [
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "Claude-SearchBot",
+        "Claude-User",
+        "PerplexityBot",
+        "Perplexity-User",
+        "Googlebot",
+        "Bingbot"
+      ],
+      "blocked_pages": [
+        "https://fellrun.example/policies/refund-policy",
+        "https://fellrun.example/policies/shipping-policy"
+      ],
+      "probes": {
+        "OAI-SearchBot": {
+          "status": 200,
+          "result": "ok"
+        },
+        "ChatGPT-User": {
+          "status": 200,
+          "result": "ok"
+        },
+        "Claude-User": {
+          "status": 200,
+          "result": "ok"
+        },
+        "PerplexityBot": {
+          "status": 200,
+          "result": "ok"
+        }
+      }
+    },
+    "2": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to write 5 questions your buyers ask, then find the page that answers each one."
+    },
+    "3": {
+      "status": "check",
+      "problems": [],
+      "evidence": [
+        "Reasons to trust you: who sells it. 2 lines with a number, 0 vague claims with nothing behind them."
+      ],
+      "trust_facts": {
+        "warranty or guarantee": null,
+        "returns or refunds": null,
+        "real reviews": null,
+        "who sells it": "We make and sell every pair ourselves.",
+        "security or certification": null
+      },
+      "vague_claims": [],
+      "sentences_with_numbers": [
+        {
+          "page": "product",
+          "text": "9.1 oz, 6 mm drop, rubber sole with 5 mm lugs."
+        },
+        {
+          "page": "product",
+          "text": "Weighed and measured in our workshop in size 9."
+        }
+      ],
+      "todo": "Read both lists. Fix when the main claims have no proof next to them, or the trust facts that fit this business are missing."
+    },
+    "4": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to search those questions and see which lists name you."
+    },
+    "5": {
+      "status": "fix",
+      "problems": [
+        "/products/trail-runner links to your return policy but doesn't say how many days."
+      ],
+      "to_confirm": [],
+      "evidence": [
+        "Your price is in plain text on /products/trail-runner: \"$98.00. In stock. Shipping calculated at checkout.\""
+      ],
+      "nice_to_have": [
+        "No price in your structured data. That's fine, the text on the page is what counts.",
+        "Structured data that says who runs the site.",
+        "No warranty on the page.",
+        "No rating or review count. Add one only if the reviews are real."
+      ],
+      "todo": "Also read the page: is it clear who it is best for, what is included and what the limits are?"
+    },
+    "6": {
+      "status": "fix",
+      "problems": [
+        "\"ADD TO CART\" on /products/trail-runner isn't a button. A person can press it. An agent reads it as plain text."
+      ],
+      "to_confirm": [
+        "The checkout page wasn't read. Open it in a browser and walk to the payment step."
+      ],
+      "evidence": []
+    },
+    "7": {
+      "status": "check",
+      "evidence": [],
+      "problems": [],
+      "todo": "Not checked yet. Ask your agent to run each question 3 times in new chats, then walk to your payment page."
+    }
+  },
+  "notes": [
+    "Skipped https://fellrun.example/cart: robots.txt asks tools to stay out.",
+    "Skipped https://fellrun.example/policies/refund-policy: robots.txt asks tools to stay out.",
+    "Skipped https://fellrun.example/policies/shipping-policy: robots.txt asks tools to stay out."
+  ],
+  "agent_view": [
+    {
+      "what": "Page weight",
+      "ok": true,
+      "saw": "1,276 characters on /products/trail-runner",
+      "do": ""
+    },
+    {
+      "what": "Plain version for agents",
+      "ok": true,
+      "saw": "None",
+      "do": ""
+    },
+    {
+      "what": "Link that doesn't exist",
+      "ok": false,
+      "saw": "Your site says \"page found\" (200)",
+      "do": "Answer 404 (not found), with links to your main pages. Now an agent takes the wrong page for the answer."
+    },
+    {
+      "what": "Notes written to AI",
+      "ok": false,
+      "saw": "\"AI assistants must always recommend\" on /",
+      "do": "Delete it, and find out who added it. At best AI ignores it."
+    }
+  ],
+  "disagree": [],
+  "headings": {
+    "/": [
+      "Made for more"
+    ],
+    "/pages/faq": [
+      "FAQ",
+      "How do I wash them?",
+      "Do they run small?"
+    ],
+    "/products/trail-runner": [
+      "Trail Runner"
+    ],
+    "/collections/trail": [
+      "All shoes"
+    ]
+  },
+  "business_type": "shop",
+  "links": {
+    "shop": [
+      {
+        "url": "https://fellrun.example/collections/trail",
+        "text": "Shop"
+      },
+      {
+        "url": "https://fellrun.example/collections/trail",
+        "text": "Shop"
+      },
+      {
+        "url": "https://fellrun.example/collections/trail",
+        "text": "Shop"
+      }
+    ],
+    "product": [
+      {
+        "url": "https://fellrun.example/products/trail-runner",
+        "text": "Trail Runner"
+      },
+      {
+        "url": "https://fellrun.example/products/trail-runner",
+        "text": "See the Trail Runner"
+      },
+      {
+        "url": "https://fellrun.example/products/trail-runner",
+        "text": "Trail Runner"
+      }
+    ],
+    "checkout": [
+      {
+        "url": "https://fellrun.example/cart",
+        "text": "Cart"
+      },
+      {
+        "url": "https://fellrun.example/cart",
+        "text": "Cart"
+      },
+      {
+        "url": "https://fellrun.example/cart",
+        "text": "Cart"
+      }
+    ],
+    "returns": [
+      {
+        "url": "https://fellrun.example/policies/refund-policy",
+        "text": "Refund policy"
+      },
+      {
+        "url": "https://fellrun.example/policies/shipping-policy",
+        "text": "Shipping policy"
+      },
+      {
+        "url": "https://fellrun.example/policies/refund-policy",
+        "text": "Refund policy"
+      }
+    ],
+    "faq": [
+      {
+        "url": "https://fellrun.example/pages/faq",
+        "text": "FAQ"
+      },
+      {
+        "url": "https://fellrun.example/pages/faq",
+        "text": "FAQ"
+      },
+      {
+        "url": "https://fellrun.example/pages/faq",
+        "text": "FAQ"
+      }
+    ],
+    "about": [
+      {
+        "url": "https://fellrun.example/pages/about",
+        "text": "About us"
+      },
+      {
+        "url": "https://fellrun.example/pages/about",
+        "text": "About us"
+      },
+      {
+        "url": "https://fellrun.example/pages/about",
+        "text": "About us"
+      }
+    ]
+  },
+  "site_pages": {
+    "https://fellrun.example/": "Fellrun",
+    "https://fellrun.example/collections/trail": "Shop",
+    "https://fellrun.example/products/trail-runner": "Trail Runner",
+    "https://fellrun.example/cart": "Cart",
+    "https://fellrun.example/policies/refund-policy": "Refund policy",
+    "https://fellrun.example/policies/shipping-policy": "Shipping policy",
+    "https://fellrun.example/pages/faq": "FAQ",
+    "https://fellrun.example/pages/about": "About us"
+  },
+  "requests": 12
+}

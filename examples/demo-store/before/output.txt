@@ -1,0 +1,165 @@
+AGENTIC-SEO   northbeam.example (demo store)   0 of 7
+
+1  Stop blocking them                FIX
+   Line 8 of your robots.txt blocks ChatGPT
+   search (OAI-SearchBot), Claude search
+   (Claude-SearchBot), Perplexity search
+   (PerplexityBot) on every page we read.
+2  Answer the exact question         FIX
+   None of your pages answers any of the 5
+   buyer questions.
+3  Show you're safe to buy from      FIX
+   You say "world-class", "loved by thoughtful
+   people everywhere" and "industry-leading",
+   with nothing behind them. No warranty
+   anywhere.
+4  Get on the "best X" lists         FIX
+   You're on 0 of the 5 outside pages we
+   opened. Rigworthy's guide names Lume Cube
+   "Best for Video Calls".
+5  Put returns next to the price     FIX
+   Your $129 price only shows up after
+   JavaScript runs. The one price AI can read
+   is the old $149 in your FAQ. And your
+   returns say 14 days on one page, 30 on
+   another.
+6  Let agents check out as a guest   FIX
+   2 boxes on /cart.html have no label: Email,
+   address. An agent has to guess what goes
+   where.
+7  Send an agent to buy from you     FIX
+   Claude named you in 0 of 15 answers. At the
+   checkout, an agent can't tell the 2 boxes
+   apart.
+
+FIX FIRST
+1  Unblock ChatGPT, Claude and Perplexity in
+   robots.txt
+2  Put your price, stock and returns in the
+   page text
+3  Label the 2 checkout boxes
+
+WHO CLAUDE PICKS
+                24 Dec
+BenQ            6 of 15
+Lume Cube       5 of 15
+Xiaomi          5 of 15
+Quntis          4 of 15
+Govee           3 of 15
+Nobody          3 of 15
+You             0 of 15
+
+WHO CLAUDE PICKS WHEN BUYERS DON'T SAY "LAMP"
+                24 Dec
+Anker           3 of 15
+Logitech        3 of 15
+Apple           1 of 15
+Nobody          12 of 15
+You             0 of 15
+Ask again on 24 Jan.
+
+WHY YOU LOSE, out of 30 answers
+15  Names nobody
+    Open ground. Publish the answer first
+15  Names rivals, not you
+    Get on the pages it read
+
+NAMES AI TYPED BY ITSELF
+In its own searches. No buyer said them.
+Logitech        3 of 15
+Lume Cube       2 of 15
+Apple           2 of 15
+Anker           2 of 15
+Elgato          1 of 15
+You             0 of 15
+
+WHAT ELSE IT SEARCHED FOR
+How to                11 of 15
+This year             8 of 15
+Reviews and tests     5 of 15
+Best of lists         4 of 15
+
+YOUR PAGES DISAGREE
+Returns
+   14 days       /faq.html
+   30 days       /shipping-returns.html
+   Use: 30-day returns. We pay the postage.
+Price
+   $149          /faq.html
+   $129          /products/arc-lamp.html, in
+                 a script
+   Use: The Arc Lamp costs $129.00.
+
+WHY AI PICKS LUME CUBE
+            Lume Cube        You
+Tested by   Tom's Guide,     Nobody
+            July 2026
+On a list   "Best for Video  None
+            Calls"
+Reviews     530, 4.8 of 5    None
+Price       $149.99 in the   Hidden in a
+            text             script
+Video calls Its own section  Not a word
+
+WHAT AI SAYS AGAINST LUME CUBE
+3x  No remote
+3x  The clamp is hard to move
+
+Where you can beat them: Their product page
+has no CRI, no color range and no return
+window. Put yours next to the price.
+
+PAGES AI READS, in how many answers
+5x  Tom's Guide, best desk lamp
+    Names BenQ, not you
+5x  Tom's Guide, Edge Light 2.0 review
+    Names Lume Cube, not you
+2x  Rigworthy, best desk lamps
+    Names UPLIFT, BenQ, Lume Cube, not you
+2x  Digital Camera World, Zoom lights
+    Names Lume Cube, Godox, Razer, not you
+2x  Popular Science, best desk lamps
+    Names Eppiebasic, BenQ, Dyson, not you
+
+PAGES TO PUBLISH
+1  I look dark and yellow on video calls. How
+   do I fix my lighting?
+   AI picks nobody yet
+   Ready: pages/1-dark-on-video-calls.md
+2  Which desk lamp makes me look good on video
+   calls?
+   AI picks Lume Cube first, 3 of 3
+   Ready: pages/2-lamp-for-video-calls.md
+3  What's a good dimmable desk lamp under
+   $150?
+   AI picks BenQ first, 2 of 3
+   Ready: pages/3-dimmable-lamp-under-150.md
+4  What are the best alternatives to the BenQ
+   ScreenBar?
+   AI picks Xiaomi first, 3 of 3
+   Ready: pages/4-screenbar-alternatives.md
+5  How do I stop my glasses reflecting my
+   screen on video calls?
+   AI picks nobody yet
+   Ready: pages/5-glasses-glare-on-calls.md
+6  My home office is a dark corner with no
+   window. How do I make it nicer to work in?
+   AI picks nobody yet
+   Next
+7  I look washed out and tired on Zoom. What
+   should I change?
+   AI picks nobody yet
+   Next
+
+PITCHES TO SEND
+1  Rigworthy, best desk lamps
+   1 pick for video calls: your rival
+   Ready: pitches/1-rigworthy.md
+2  Digital Camera World, Zoom lights
+   9 lights, no desk lamp
+   Ready: pitches/2-digital-camera-world.md
+3  Popular Science, best desk lamps
+   7 lamps, none for video calls
+   Ready: pitches/3-popular-science.md
+
+Report: examples/demo-store/before/report.html

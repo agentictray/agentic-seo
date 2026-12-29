@@ -1,0 +1,163 @@
+{
+  "tool": "agentic-seo software 1.3.0",
+  "site": "pipewren.example",
+  "date": "2026-12-28",
+  "requests": 17,
+  "not_opened": [],
+  "pages": [
+    {
+      "kind": "home",
+      "url": "https://pipewren.example"
+    },
+    {
+      "kind": "docs",
+      "url": "https://pipewren.example/docs"
+    },
+    {
+      "kind": "limits",
+      "url": "https://pipewren.example/docs/rate-limits"
+    },
+    {
+      "kind": "login",
+      "url": "https://pipewren.example/docs/authentication"
+    },
+    {
+      "kind": "pricing",
+      "url": "https://pipewren.example/pricing"
+    },
+    {
+      "kind": "terms",
+      "url": "https://pipewren.example/terms"
+    },
+    {
+      "kind": "jobs",
+      "url": "https://pipewren.example/features"
+    }
+  ],
+  "openapi": {
+    "url": "https://pipewren.example/openapi.json",
+    "operations": 11,
+    "by_method": {
+      "get": 6,
+      "post": 3,
+      "patch": 2
+    },
+    "list": [
+      "GET /contacts  List contacts",
+      "POST /contacts  Create a contact",
+      "GET /contacts/{id}  Get a contact",
+      "PATCH /contacts/{id}  Edit a contact",
+      "GET /contacts/search  Search contacts",
+      "GET /deals  List deals",
+      "POST /deals  Create a deal",
+      "GET /deals/{id}  Get a deal",
+      "PATCH /deals/{id}  Edit a deal: stage and owner",
+      "GET /notes  List notes",
+      "POST /notes  Log a call or note"
+    ],
+    "with_429": 0,
+    "exports": []
+  },
+  "errors": {
+    "no_key": {
+      "url": "https://pipewren.example/api/v1/contacts",
+      "status": 401,
+      "error": null,
+      "json": true,
+      "html": false,
+      "message": "Invalid credentials",
+      "next_step": false,
+      "www_authenticate": "",
+      "limit_headers": {}
+    },
+    "wrong_address": {
+      "url": "https://pipewren.example/api/v1/no-such-address-agentic-seo",
+      "status": 404,
+      "error": null,
+      "json": false,
+      "html": true,
+      "message": "",
+      "next_step": false,
+      "www_authenticate": "",
+      "limit_headers": {}
+    }
+  },
+  "login": {},
+  "status_page": {
+    "url": "https://pipewren.example/status",
+    "feed": "https://pipewren.example/api/v2/incidents.json",
+    "outages": [
+      {
+        "name": "Slow search",
+        "day": "2026-12-02",
+        "impact": "minor",
+        "minutes": 40,
+        "updates": 2,
+        "first_word": 0,
+        "silence": 40,
+        "silent_from": "14:00 UTC",
+        "open": false,
+        "url": ""
+      },
+      {
+        "name": "API errors",
+        "day": "2026-11-09",
+        "impact": "critical",
+        "minutes": 370,
+        "updates": 3,
+        "first_word": 0,
+        "silence": 342,
+        "silent_from": "08:10 UTC",
+        "open": false,
+        "url": ""
+      }
+    ]
+  },
+  "status_tried": [
+    "https://pipewren.example/status"
+  ],
+  "not_read": [],
+  "points": {
+    "1": {
+      "status": "fix",
+      "evidence": "Limit found: \"Rate limits Each workspace can make 100 requests per minute and 5,000 requests per day. When you reach the limit, requests fail until the window resets. To raise your\" Nothing tells the agent when to come back.",
+      "limit": {
+        "url": "https://pipewren.example/docs/rate-limits",
+        "quote": "Rate limits Each workspace can make 100 requests per minute and 5,000 requests per day. When you reach the limit, requests fail until the window resets. To raise your"
+      },
+      "retry": null,
+      "more": null,
+      "headers": {}
+    },
+    "2": {
+      "status": "fix",
+      "evidence": "On 9 Nov you were down 6h 10m and said nothing for 5h 42m, from 08:10 UTC."
+    },
+    "3": {
+      "status": "fix",
+      "evidence": "No key: \"Invalid credentials\" and no next step. Wrong address: your API answers 404 with a web page."
+    },
+    "4": {
+      "status": "check",
+      "evidence": "You have keys or tokens: \"Authentication Create an API key in Settings. Each workspace has one key. It has full access. Keys expire after 90 days. Enter the code we\". I saw no scopes. Check that an agent can get its own key, with its own limits."
+    },
+    "5": {
+      "status": "check",
+      "evidence": "11 API actions: 6 read, 5 write. Compare them with what your app can do."
+    },
+    "6": {
+      "status": "check",
+      "evidence": "An agent can find your price. I didn't find how to export and how early you warn about a price rise.",
+      "price": {
+        "url": "https://pipewren.example/pricing",
+        "quote": "Pricing Team: $400 a month, 10 people. Enterprise: contact sales."
+      },
+      "export": null,
+      "notice": null
+    },
+    "7": {
+      "status": "check",
+      "evidence": "Only you can see this. Export your usage and run the usage command."
+    }
+  }
+}

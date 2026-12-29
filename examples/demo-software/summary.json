@@ -1,0 +1,14 @@
+{
+  "line": "An agent has 7 reasons to leave you.",
+  "date": "2026-12-28",
+  "site": "Pipewren",
+  "reasons": [
+    "It hits a limit mid-job",
+    "You go down and say nothing",
+    "Your error is a dead end",
+    "It can't log in",
+    "Your API does less than your app",
+    "It can't see the price or the way out",
+    "It left and you didn't notice"
+  ]
+}

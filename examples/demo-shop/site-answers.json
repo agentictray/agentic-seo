@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "set": "After the sale",
+      "question": "What does shipping cost, and when does it arrive?",
+      "quote": "MISSING"
+    },
+    {
+      "set": "After the sale",
+      "question": "How many days do I have to send it back?",
+      "quote": "You have 30 days to send your shoes back.",
+      "url": "https://fellrun.example/policies/refund-policy"
+    },
+    {
+      "set": "After the sale",
+      "question": "Can I return it if I opened it?",
+      "quote": "MISSING"
+    },
+    {
+      "set": "After the sale",
+      "question": "Who pays for the return?",
+      "quote": "MISSING"
+    },
+    {
+      "set": "After the sale",
+      "question": "Can I cancel the order, and by when?",
+      "quote": "MISSING"
+    }
+  ],
+  "headline": {
+    "text": "Made for more. Because the hill doesn't care about your excuses.",
+    "runs": [
+      {
+        "right": []
+      },
+      {
+        "right": []
+      },
+      {
+        "right": []
+      }
+    ],
+    "better": "Trail running shoes for wet rock. For people who run hills in the rain. One shoe, $98, with $6 shipping in the US.",
+    "better_runs": [
+      {
+        "right": [
+          "sells",
+          "for",
+          "costs"
+        ]
+      },
+      {
+        "right": [
+          "sells",
+          "for",
+          "costs"
+        ]
+      },
+      {
+        "right": [
+          "sells",
+          "for",
+          "costs"
+        ]
+      }
+    ]
+  }
+}
